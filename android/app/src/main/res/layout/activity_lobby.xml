@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tac_bg_deep">
+
+    <com.neontag.ar.ui.TacticalBackdropView
+        android:id="@+id/lobbyBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="12dp">
+
+        <!-- Top Bar: Back + Room Code Pill | Mode Status Right -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="46dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_alignParentStart="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnLobbyBack"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/card_tactical"
+                    android:contentDescription="Back"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_back" />
+
+                <TextView
+                    android:id="@+id/tvRoomCodePill"
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/pill_hud_dark"
+                    android:gravity="center"
+                    android:letterSpacing="0.18"
+                    android:paddingHorizontal="16dp"
+                    android:text="CODE: ----"
+                    android:textColor="@color/neon_aqua"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvLobbyModeBadge"
+                style="@style/TacHeading"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/pill_hud_dark"
+                android:gravity="center"
+                android:paddingHorizontal="14dp"
+                android:text="● FREE FOR ALL  •  0/4"
+                android:textColor="@color/white"
+                android:textSize="12sp" />
+        </RelativeLayout>
+
+        <!-- 4 Vertical Squad Cards Row -->
+        <LinearLayout
+            android:id="@+id/squadCardsRow"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:orientation="horizontal" />
+
+        <!-- Bottom Action Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <RadioGroup
+                android:id="@+id/rgRoomMode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbFfa"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:fontFamily="sans-serif-condensed"
+                    android:text="FFA"
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+
+                <RadioButton
+                    android:id="@+id/rbTeams3v3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-condensed"
+                    android:text="3V3"
+                    android:textColor="@color/white"
+                    android:textSize="12sp" />
+            </RadioGroup>
+
+            <CheckBox
+                android:id="@+id/cbEvenFooting"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="sans-serif-condensed"
+                android:text="BASE STATS"
+                android:textColor="@color/tac_text_muted"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnCreateRoom"
+                style="@style/TacButtonGhost"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:paddingHorizontal="12dp"
+                android:text="NEW ROOM"
+                android:textSize="11sp" />
+
+            <EditText
+                android:id="@+id/etRoomCode"
+                android:layout_width="96dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/card_tactical"
+                android:gravity="center"
+                android:hint="CODE"
+                android:inputType="textCapCharacters"
+                android:maxLength="4"
+                android:textColor="@color/white"
+                android:textColorHint="#78909C"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnJoinRoom"
+                style="@style/TacButtonGhost"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:paddingHorizontal="12dp"
+                android:text="JOIN"
+                android:textSize="11sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnStartPvpMatch"
+                android:layout_width="196dp"
+                android:layout_height="48dp"
+                android:enabled="false"
+                android:fontFamily="sans-serif-condensed"
+                android:letterSpacing="0.08"
+                android:stateListAnimator="@null"
+                android:text="START MATCH"
+                android:textColor="@color/white"
+                android:textSize="16sp"
+                android:textStyle="bold|italic" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,652 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tac_bg_deep">
+
+    <com.neontag.ar.ui.TacticalBackdropView
+        android:id="@+id/settingsBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Top Bar: < SETTINGS  |  V1.0.0 • NON-ARCORE -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:background="#66091224"
+            android:paddingHorizontal="20dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_alignParentStart="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnSettingsBack"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/card_tactical"
+                    android:contentDescription="Back"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_back" />
+
+                <TextView
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:letterSpacing="0.10"
+                    android:text="SETTINGS"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/TacLabelMuted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:text="V1.0.0  •  NON-ARCORE"
+                android:textSize="11sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_alignParentBottom="true"
+                android:background="#26FFFFFF" />
+        </RelativeLayout>
+
+        <!-- Two-Column Body: Left Sidebar (6 tabs) + Right Content Panel -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="14dp">
+
+            <!-- Left Vertical Sidebar -->
+            <LinearLayout
+                android:id="@+id/sidebarContainer"
+                android:layout_width="180dp"
+                android:layout_height="match_parent"
+                android:orientation="vertical" />
+
+            <!-- Right Content Area -->
+            <ScrollView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="18dp"
+                android:layout_weight="1"
+                android:fillViewport="true">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <!-- ======== 1. ACCOUNT TAB ======== -->
+                    <LinearLayout
+                        android:id="@+id/panelAccount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/cardUsername"
+                            android:layout_width="match_parent"
+                            android:layout_height="84dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    style="@style/TacLabelMuted"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="USERNAME"
+                                    android:textColor="@color/neon_aqua"
+                                    android:textSize="11sp" />
+
+                                <TextView
+                                    android:id="@+id/tvUsernameValue"
+                                    style="@style/TacHeading"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="NEONRUNNER"
+                                    android:textSize="22sp"
+                                    android:textStyle="bold|italic" />
+                            </LinearLayout>
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnEditUsername"
+                                android:layout_width="148dp"
+                                android:layout_height="44dp"
+                                android:fontFamily="sans-serif-condensed"
+                                android:stateListAnimator="@null"
+                                android:text="EDIT USERNAME"
+                                android:textColor="@color/tac_bg_deep"
+                                android:textSize="13sp"
+                                android:textStyle="bold|italic" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="SESSION"
+                            android:textColor="@color/neon_aqua"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:id="@+id/cardSession"
+                            android:layout_width="match_parent"
+                            android:layout_height="68dp"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <TextView
+                                android:id="@+id/tvSessionStatus"
+                                style="@style/TacHeading"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="GUEST PROFILE"
+                                android:textColor="#FFFF7A8A"
+                                android:textSize="15sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnSignOut"
+                                android:layout_width="126dp"
+                                android:layout_height="42dp"
+                                android:fontFamily="sans-serif-condensed"
+                                android:stateListAnimator="@null"
+                                android:text="SIGN OUT"
+                                android:textColor="@color/white"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvFirebaseAuthNote"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Link Google to keep your rank, coins, and weapon upgrades across devices."
+                            android:textColor="@color/tac_text_muted"
+                            android:textSize="12sp" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/btnLinkGoogle"
+                            android:layout_width="210dp"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="10dp"
+                            android:fontFamily="sans-serif-condensed"
+                            android:stateListAnimator="@null"
+                            android:text="LINK GOOGLE"
+                            android:textColor="@color/tac_bg_deep"
+                            android:textSize="15sp"
+                            android:textStyle="bold|italic" />
+                    </LinearLayout>
+
+                    <!-- ======== 2. SAFETY TAB ======== -->
+                    <LinearLayout
+                        android:id="@+id/panelSafety"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:layout_marginBottom="10dp">
+
+                            <TextView
+                                style="@style/TacLabelMuted"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="SAFETY RULES"
+                                android:textColor="@color/white"
+                                android:textSize="13sp" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnViewSafetyRules"
+                                android:layout_width="126dp"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="28dp"
+                                android:fontFamily="sans-serif-condensed"
+                                android:stateListAnimator="@null"
+                                android:text="VIEW"
+                                android:textColor="@color/white"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/rowHaptics"
+                            android:layout_width="match_parent"
+                            android:layout_height="72dp"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HAPTICS" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vibration in game and controls." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swHaptics"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/rowHideFlashes"
+                            android:layout_width="match_parent"
+                            android:layout_height="72dp"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HIDE FLASHES" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dark flashbangs. No bright muzzle or blast flashes." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swHideFlashes"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- ======== 3. GAME TAB ======== -->
+                    <LinearLayout
+                        android:id="@+id/panelGame"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="AUDIO &amp; CONTROLS"
+                            android:textColor="@color/neon_aqua"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:id="@+id/rowSound"
+                            android:layout_width="match_parent"
+                            android:layout_height="68dp"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="SOUND" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Synthesized blaster, hit &amp; power-up audio." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swSound"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/rowFlickReload"
+                            android:layout_width="match_parent"
+                            android:layout_height="68dp"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="FLICK TO RELOAD" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Snap the phone downward to reload." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swFlickReload"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/rowLiteMode"
+                            android:layout_width="match_parent"
+                            android:layout_height="68dp"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="LITE MODE (COOLER BATTERY)" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="720p &amp; fewer sparks for 3–4GB RAM phones." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swLiteMode"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/rowInvertX"
+                            android:layout_width="match_parent"
+                            android:layout_height="68dp"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="INVERT X-AIM" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Flip horizontal gyroscope aim direction." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swInvertX"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:text="PVP TEAM SHIRT COLOR FILTER"
+                            android:textColor="@color/neon_aqua"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:id="@+id/rowTeamFilter"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp"
+                            android:paddingVertical="12dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TEAM COLOR FILTER" android:textSize="14sp" />
+                                <LinearLayout
+                                    android:id="@+id/teamColorChips"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="6dp"
+                                    android:orientation="horizontal" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swTeamFilter"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- ======== 4. ALERTS TAB ======== -->
+                    <LinearLayout
+                        android:id="@+id/panelAlerts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="DELIVERY"
+                            android:textColor="@color/neon_aqua"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:id="@+id/rowNotifications"
+                            android:layout_width="match_parent"
+                            android:layout_height="72dp"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="NOTIFICATIONS" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Daily drop alerts and squad room invites." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swNotifications"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- ======== 5. PRIVACY TAB ======== -->
+                    <LinearLayout
+                        android:id="@+id/panelPrivacy"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="DIAGNOSTICS"
+                            android:textColor="@color/neon_aqua"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:id="@+id/rowDiagnostics"
+                            android:layout_width="match_parent"
+                            android:layout_height="72dp"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ON-DEVICE PRIVACY GUARANTEE" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Zero camera frames or room scans are ever recorded or uploaded. No GPS/location permission requested." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swDiagnostics"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/btnResetLocalData"
+                            android:layout_width="220dp"
+                            android:layout_height="44dp"
+                            android:layout_marginTop="16dp"
+                            android:fontFamily="sans-serif-condensed"
+                            android:stateListAnimator="@null"
+                            android:text="RESET LOCAL PROGRESS"
+                            android:textColor="#FFFF7A8A"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- ======== 6. HELP TAB ======== -->
+                    <LinearLayout
+                        android:id="@+id/panelHelp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="CONTACT US"
+                            android:textColor="@color/neon_aqua"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="support@neontag.ar"
+                                android:textColor="@color/white"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnCopyEmail"
+                                android:layout_width="148dp"
+                                android:layout_height="42dp"
+                                android:fontFamily="sans-serif-condensed"
+                                android:stateListAnimator="@null"
+                                android:text="COPY EMAIL"
+                                android:textColor="@color/white"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:text="ABOUT"
+                            android:textColor="@color/neon_aqua"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/tvAboutInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:lineSpacingExtra="4dp"
+                            android:text="NeonTag AR v1.0.0 — Zero ARCore required.\nPowered by CameraX, 6DoF Gyroscope, and on-device ML Kit Pose Detection."
+                            android:textColor="@color/tac_text_muted"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:text="IN-APP GITHUB UPDATES"
+                            android:textColor="@color/neon_aqua"
+                            android:textSize="11sp" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnCheckUpdate"
+                                android:layout_width="172dp"
+                                android:layout_height="42dp"
+                                android:background="#1EB963"
+                                android:fontFamily="sans-serif-condensed"
+                                android:stateListAnimator="@null"
+                                android:text="CHECK UPDATE"
+                                android:textColor="@color/white"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnConfigUpdateRepo"
+                                style="@style/TacButtonGhost"
+                                android:layout_width="148dp"
+                                android:layout_height="42dp"
+                                android:layout_marginStart="10dp"
+                                android:text="SET REPO"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </FrameLayout>
+            </ScrollView>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

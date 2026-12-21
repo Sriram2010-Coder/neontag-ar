@@ -1,0 +1,8 @@
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+output/
+.DS_Store
+android/app/google-services.json

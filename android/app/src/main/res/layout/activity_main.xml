@@ -1,0 +1,918 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tac_bg_deep">
+
+    <!-- Animated Diagonal Skyline Backdrop -->
+    <com.neontag.ar.ui.TacticalBackdropView
+        android:id="@+id/backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Main Container -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Shared Top Navigation Bar -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="#66091224"
+            android:paddingHorizontal="20dp">
+
+            <!-- Left: Back button (sub-views) or Hex Rank Badge -->
+            <LinearLayout
+                android:id="@+id/leftTopCluster"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_alignParentStart="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnTopBack"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/card_tactical"
+                    android:contentDescription="Back"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_back"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/rankBadgeContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:contentDescription="Rank"
+                        android:src="@drawable/ic_hex_rank" />
+
+                    <TextView
+                        android:id="@+id/tvRankBadgeText"
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="R1 RECRUIT"
+                        android:textColor="@color/neon_gold"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Center Tabs -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_centerInParent="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/tabHome"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp">
+
+                    <TextView
+                        android:id="@+id/tvTabHome"
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="HOME"
+                        android:textColor="@color/white"
+                        android:textSize="15sp" />
+
+                    <View
+                        android:id="@+id/indTabHome"
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@color/neon_green" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tabArmory"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp">
+
+                    <TextView
+                        android:id="@+id/tvTabArmory"
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ARMORY"
+                        android:textColor="@color/tac_text_muted"
+                        android:textSize="15sp" />
+
+                    <View
+                        android:id="@+id/indTabArmory"
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@color/neon_green"
+                        android:visibility="invisible" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tabStandings"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp">
+
+                    <TextView
+                        android:id="@+id/tvTabStandings"
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="STANDINGS"
+                        android:textColor="@color/tac_text_muted"
+                        android:textSize="15sp" />
+
+                    <View
+                        android:id="@+id/indTabStandings"
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@color/neon_green"
+                        android:visibility="invisible" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/tabLoot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp">
+
+                    <TextView
+                        android:id="@+id/badgeLootFree"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@color/neon_green"
+                        android:fontFamily="sans-serif-condensed"
+                        android:paddingHorizontal="5dp"
+                        android:text="FREE"
+                        android:textColor="@color/tac_bg_deep"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvTabLoot"
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="LOOT"
+                        android:textColor="@color/tac_text_muted"
+                        android:textSize="15sp" />
+
+                    <View
+                        android:id="@+id/indTabLoot"
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:layout_marginTop="2dp"
+                        android:background="@color/neon_green"
+                        android:visibility="invisible" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Right: Currency Pill + Settings/Auth -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_alignParentEnd="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/coinPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:background="@drawable/pill_hud_dark"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp">
+
+                    <TextView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:background="@drawable/badge_pip_white"
+                        android:backgroundTint="@color/tac_cobalt"
+                        android:gravity="center"
+                        android:text="N"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvCoins"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="sans-serif-condensed"
+                        android:fontFeatureSettings="tnum"
+                        android:text="250"
+                        android:textColor="@color/white"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="+"
+                        android:textColor="@color/neon_aqua"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/btnAccountSettings"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/card_tactical"
+                    android:contentDescription="Settings"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_settings_gear" />
+            </LinearLayout>
+
+            <!-- Subtle divider -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_alignParentBottom="true"
+                android:background="#26FFFFFF" />
+        </RelativeLayout>
+
+        <!-- Dynamic Content Views -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- ==================== HOME VIEW ==================== -->
+            <RelativeLayout
+                android:id="@+id/viewHome"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingHorizontal="28dp"
+                android:paddingVertical="18dp">
+
+                <!-- Top-left weapon codename -->
+                <TextView
+                    android:id="@+id/tvHomeWeaponName"
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="NTX-9 PULSE"
+                    android:textSize="30sp"
+                    android:textStyle="bold|italic" />
+
+                <TextView
+                    android:id="@+id/tvHomePlayerSubtitle"
+                    style="@style/TacLabelMuted"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/tvHomeWeaponName"
+                    android:text="NEONRUNNER  •  LVL 1  •  BEST WAVE 0"
+                    android:textSize="12sp" />
+
+                <!-- Center Hero Weapon Showcase -->
+                <com.neontag.ar.ui.WeaponShowcaseView
+                    android:id="@+id/homeWeaponShowcase"
+                    android:layout_width="520dp"
+                    android:layout_height="250dp"
+                    android:layout_centerInParent="true"
+                    android:layout_marginEnd="68dp" />
+
+                <!-- Right Floating Daily Pass / Streak Widget -->
+                <LinearLayout
+                    android:id="@+id/btnDailyStreakCard"
+                    android:layout_width="140dp"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginBottom="40dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content">
+
+                        <ImageView
+                            android:layout_width="90dp"
+                            android:layout_height="96dp"
+                            android:contentDescription="Daily Pass"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/emblem_pass_crest" />
+
+                        <TextView
+                            android:id="@+id/badgeDailyExclaim"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="top|end"
+                            android:background="@color/tac_coral"
+                            android:gravity="center"
+                            android:text="!"
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </FrameLayout>
+
+                    <TextView
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:shadowColor="#CC000000"
+                        android:shadowRadius="4"
+                        android:text="DAILY PASS"
+                        android:textSize="14sp"
+                        android:textStyle="bold|italic" />
+
+                    <TextView
+                        android:id="@+id/tvDailyStreak"
+                        style="@style/TacLabelMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="STREAK 0"
+                        android:textColor="@color/neon_aqua"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- Bottom-left Equipped Skin/Finish Readout -->
+                <LinearLayout
+                    android:id="@+id/homeSkinFooter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentBottom="true"
+                    android:layout_alignParentStart="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/viewSkinSwatch"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:background="@drawable/badge_pip_white"
+                        android:backgroundTint="@color/neon_cyan" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvHomeSkinRarity"
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="COMMON"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:id="@+id/tvHomeSkinName"
+                            style="@style/TacHeading"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="NEON CYAN"
+                            android:textSize="20sp"
+                            android:textStyle="bold|italic" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Bottom-right Loot Pip + Chamfered Emerald PLAY Button -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentBottom="true"
+                    android:layout_alignParentEnd="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:contentDescription="Loot Crates"
+                            android:src="@drawable/icon_loot_crate" />
+
+                        <TextView
+                            android:id="@+id/tvHomeCrateCount"
+                            style="@style/TacHeading"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:shadowColor="#CC000000"
+                            android:shadowRadius="4"
+                            android:text="0 CRATES"
+                            android:textColor="@color/neon_gold"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnPlay"
+                        android:layout_width="230dp"
+                        android:layout_height="60dp"
+                        android:fontFamily="sans-serif-condensed"
+                        android:letterSpacing="0.08"
+                        android:stateListAnimator="@null"
+                        android:text="PLAY"
+                        android:textColor="@color/tac_bg_deep"
+                        android:textSize="24sp"
+                        android:textStyle="bold|italic" />
+                </LinearLayout>
+            </RelativeLayout>
+
+            <!-- ==================== CHOOSE MODE VIEW ==================== -->
+            <LinearLayout
+                android:id="@+id/viewChooseMode"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingHorizontal="28dp"
+                android:paddingVertical="14dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CHOOSE MODE"
+                    android:textSize="26sp"
+                    android:textStyle="bold|italic" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="14dp"
+                    android:layout_weight="1"
+                    android:orientation="horizontal">
+
+                    <!-- SOLO DRONE WAVES CARD -->
+                    <FrameLayout
+                        android:id="@+id/cardModeSolo"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:clipChildren="true">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Solo Drones"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/card_mode_solo" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:background="#B3140A05"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="12dp">
+
+                            <TextView
+                                style="@style/TacHeading"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="SOLO"
+                                android:textSize="24sp"
+                                android:textStyle="bold|italic" />
+
+                            <TextView
+                                style="@style/TacLabelMuted"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="DRONE WAVES • BOSSES"
+                                android:textColor="#FFE0B2"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="4dp"
+                            android:layout_gravity="bottom"
+                            android:background="@color/neon_gold" />
+                    </FrameLayout>
+
+                    <!-- PRACTICE RANGE (ML KIT) CARD -->
+                    <FrameLayout
+                        android:id="@+id/cardModePractice"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:clipChildren="true">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Practice Range"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/card_mode_practice" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom"
+                            android:background="#B3180710"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="12dp">
+
+                            <TextView
+                                style="@style/TacHeading"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="PRACTICE"
+                                android:textSize="24sp"
+                                android:textStyle="bold|italic" />
+
+                            <TextView
+                                style="@style/TacLabelMuted"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:text="ML KIT HITBOX RANGE"
+                                android:textColor="#FFCDD2"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="4dp"
+                            android:layout_gravity="bottom"
+                            android:background="#FFFF7A90" />
+                    </FrameLayout>
+
+                    <!-- MULTIPLAYER / TEAMS CARD -->
+                    <LinearLayout
+                        android:id="@+id/cardModeMultiplayer"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1.35"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <ImageView
+                            android:layout_width="76dp"
+                            android:layout_height="76dp"
+                            android:layout_marginBottom="6dp"
+                            android:contentDescription="PvP Crest"
+                            android:src="@drawable/emblem_pass_crest" />
+
+                        <TextView
+                            style="@style/TacHeading"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PVP &amp; TEAMS"
+                            android:textSize="24sp"
+                            android:textStyle="bold|italic" />
+
+                        <TextView
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="FFA (2–4)  •  3V3 TEAMS  •  4-LETTER CODE"
+                            android:textSize="11sp" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/btnModeCreateRoom"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="14dp"
+                            android:fontFamily="sans-serif-condensed"
+                            android:stateListAnimator="@null"
+                            android:text="CREATE ROOM"
+                            android:textColor="@color/tac_bg_deep"
+                            android:textSize="17sp"
+                            android:textStyle="bold|italic" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/btnModeJoinRoom"
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:layout_marginTop="8dp"
+                            android:fontFamily="sans-serif-condensed"
+                            android:stateListAnimator="@null"
+                            android:text="JOIN ROOM"
+                            android:textColor="@color/white"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ==================== STANDINGS VIEW ==================== -->
+            <LinearLayout
+                android:id="@+id/viewStandings"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="14dp"
+                android:visibility="gone">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btnStandingsSolo"
+                            style="@style/TacHeading"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:background="@color/neon_green"
+                            android:gravity="center"
+                            android:paddingHorizontal="16dp"
+                            android:text="SOLO"
+                            android:textColor="@color/tac_bg_deep"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/btnStandingsSquads"
+                            style="@style/TacHeading"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/card_tactical"
+                            android:gravity="center"
+                            android:paddingHorizontal="16dp"
+                            android:text="SQUADS"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvStandingsHeader"
+                            style="@style/TacLabelMuted"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="18dp"
+                            android:text="BEST WAVE  /  LIVE STANDINGS"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnRefreshStandings"
+                        style="@style/TacButtonGhost"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:layout_alignParentEnd="true"
+                        android:paddingHorizontal="14dp"
+                        android:text="REFRESH"
+                        android:textSize="12sp" />
+                </RelativeLayout>
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:id="@+id/standingsRowsContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </ScrollView>
+            </LinearLayout>
+
+            <!-- ==================== LOOT & DAILY CRATES VIEW ==================== -->
+            <LinearLayout
+                android:id="@+id/viewLoot"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp"
+                android:paddingVertical="14dp"
+                android:visibility="gone">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="LOOT CRATES &amp; DAILY DROP"
+                        android:textSize="22sp"
+                        android:textStyle="bold|italic" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnClaimDailyInLoot"
+                        android:layout_width="210dp"
+                        android:layout_height="44dp"
+                        android:layout_alignParentEnd="true"
+                        android:fontFamily="sans-serif-condensed"
+                        android:stateListAnimator="@null"
+                        android:text="CLAIM DAILY DROP"
+                        android:textColor="@color/tac_bg_deep"
+                        android:textSize="14sp"
+                        android:textStyle="bold|italic" />
+                </RelativeLayout>
+
+                <TextView
+                    android:id="@+id/tvLootResultBanner"
+                    style="@style/TacLabelMuted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/pill_hud_dark"
+                    android:padding="10dp"
+                    android:text="Clear Boss Waves (every 5 waves) or claim Daily Drops to unlock weapon skins!"
+                    android:textColor="@color/neon_aqua"
+                    android:textSize="12sp" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_weight="1">
+
+                    <LinearLayout
+                        android:id="@+id/lootCardsContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+            </LinearLayout>
+
+            <!-- ==================== SAFETY CHECK MODAL ==================== -->
+            <FrameLayout
+                android:id="@+id/modalSafety"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#B0070C17"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/safetyCard"
+                    android:layout_width="600dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:orientation="vertical"
+                    android:padding="26dp">
+
+                    <TextView
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CHECK YOUR SURROUNDINGS"
+                        android:textSize="22sp"
+                        android:textStyle="bold|italic" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:lineSpacingExtra="6dp"
+                        android:text="•  My space is open, well lit, and clear of stairs, traffic, water and fragile objects.\n•  I have permission to play here, and people around me know about the game.\n•  I will watch where I'm going and never run or play near roads.\n•  No ARCore required — NeonTag AR uses CameraX + Gyroscope + ML Kit."
+                        android:textColor="@color/tac_text_primary"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:gravity="end"
+                        android:orientation="horizontal">
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/btnSafetyBack"
+                            style="@style/TacButtonGhost"
+                            android:layout_width="110dp"
+                            android:layout_height="46dp"
+                            android:text="BACK" />
+
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/btnSafetyAgree"
+                            android:layout_width="180dp"
+                            android:layout_height="46dp"
+                            android:layout_marginStart="12dp"
+                            android:fontFamily="sans-serif-condensed"
+                            android:stateListAnimator="@null"
+                            android:text="I AGREE"
+                            android:textColor="@color/tac_bg_deep"
+                            android:textSize="16sp"
+                            android:textStyle="bold|italic" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- ==================== ACCOUNT & TEAM FILTER MODAL ==================== -->
+            <FrameLayout
+                android:id="@+id/modalSettings"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#B0070C17"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/settingsCard"
+                    android:layout_width="560dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <TextView
+                        style="@style/TacHeading"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="OPERATIVE &amp; MATCH SETTINGS"
+                        android:textSize="20sp"
+                        android:textStyle="bold|italic" />
+
+                    <TextView
+                        android:id="@+id/tvAccountStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:textColor="@color/neon_aqua"
+                        android:textSize="13sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnModalGoogleSignIn"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="12dp"
+                        android:fontFamily="sans-serif-condensed"
+                        android:stateListAnimator="@null"
+                        android:text="SIGN IN WITH GOOGLE"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <CheckBox
+                            android:id="@+id/cbTeamFilter"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Team Shirt Color Filter (PvP)"
+                            android:textColor="@color/white" />
+
+                        <Spinner
+                            android:id="@+id/spinnerTeamColor"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btnSettingsClose"
+                        style="@style/TacButtonGhost"
+                        android:layout_width="130dp"
+                        android:layout_height="42dp"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="14dp"
+                        android:text="CLOSE" />
+                </LinearLayout>
+            </FrameLayout>
+
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>

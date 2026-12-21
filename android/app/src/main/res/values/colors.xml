@@ -1,0 +1,40 @@
+<resources>
+    <!-- Tactical Slate-Navy Palette -->
+    <color name="tac_bg_deep">#0D1526</color>
+    <color name="tac_bg_mid">#17233B</color>
+    <color name="tac_bg_light">#223252</color>
+    <color name="tac_panel">#CC16223A</color>
+    <color name="tac_panel_subtle">#26FFFFFF</color>
+    <color name="tac_border">#2EFFFFFF</color>
+    <color name="tac_border_bright">#FF5D7BFF</color>
+
+    <!-- Primary & Action Accents -->
+    <color name="tac_cobalt">#3B5BFF</color>
+    <color name="tac_cobalt_dark">#2339A8</color>
+    <color name="tac_cobalt_pressed">#5270FF</color>
+
+    <!-- Neon-Tag Signature Accents -->
+    <color name="neon_cyan">#00F0FF</color>
+    <color name="neon_aqua">#3FE0D0</color>
+    <color name="neon_magenta">#FF2A6D</color>
+    <color name="neon_magenta_dark">#B01446</color>
+    <color name="neon_gold">#FFD166</color>
+    <color name="neon_green">#00E676</color>
+    <color name="tac_coral">#E26A4A</color>
+    <color name="tac_crimson">#E53E3E</color>
+
+    <!-- Legacy aliases kept for compatibility -->
+    <color name="neon_bg">#0D1526</color>
+    <color name="neon_surface">#17233B</color>
+
+    <!-- Text -->
+    <color name="white">#FFFFFF</color>
+    <color name="tac_text_primary">#F4F7FC</color>
+    <color name="tac_text_muted">#8DA0BF</color>
+    <color name="tac_text_dim">#5D7091</color>
+
+    <!-- HUD Translucent Controls -->
+    <color name="hud_smoke">#660A101C</color>
+    <color name="hud_smoke_pressed">#991A2B48</color>
+    <color name="hud_pill_bg">#B30B1220</color>
+</resources>

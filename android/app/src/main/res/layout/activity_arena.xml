@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/cameraPreview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:keepScreenOn="true" />
+
+    <com.neontag.ar.ui.HudOverlayView
+        android:id="@+id/hudOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Top-Left: Circular Pause/Exit + Tabular Timer -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnExitArena"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/btn_hud_circle"
+            android:contentDescription="Pause or Exit"
+            android:padding="10dp"
+            android:src="@drawable/ic_pause" />
+
+        <TextView
+            android:id="@+id/tvMatchTimer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:fontFamily="sans-serif-condensed"
+            android:fontFeatureSettings="tnum"
+            android:shadowColor="#AA000000"
+            android:shadowRadius="4"
+            android:text="00:00"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btnLowLightBoost"
+            style="@style/TacHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/pill_hud_dark"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="HD • +0 EV"
+            android:textColor="@color/neon_aqua"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- Top-Center: Compact Status Pill OR Boss Health Bar -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tvWaveMode"
+            style="@style/TacHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/pill_hud_dark"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="5dp"
+            android:text="WAVE 1"
+            android:textColor="@color/white"
+            android:textSize="13sp" />
+
+        <!-- Boss HP Bar (visible only during Boss Waves) -->
+        <LinearLayout
+            android:id="@+id/bossBarContainer"
+            android:layout_width="240dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/pill_hud_dark"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/TacHeading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="WARDEN"
+                android:textColor="@color/tac_crimson"
+                android:textSize="11sp" />
+
+            <ProgressBar
+                android:id="@+id/pbBossHp"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="0dp"
+                android:layout_height="8dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:max="100"
+                android:progress="100"
+                android:progressTint="@color/tac_crimson" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Top-Right: Torch + Live Weapon Swap Pills -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnSwapWeapon"
+            style="@style/TacHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/pill_hud_dark"
+            android:gravity="center"
+            android:paddingHorizontal="12dp"
+            android:text="SWAP • AK-47"
+            android:textColor="@color/white"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnTorchToggle"
+            style="@style/TacHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/pill_hud_dark"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="TORCH OFF"
+            android:textColor="@color/tac_text_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- Bottom-Left Thumb Arc: FLASH + VENT + AIM -->
+    <FrameLayout
+        android:layout_width="210dp"
+        android:layout_height="180dp"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="16dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAim"
+            style="@style/TacHeading"
+            android:layout_width="92dp"
+            android:layout_height="92dp"
+            android:layout_gravity="bottom|start"
+            android:background="@drawable/btn_hud_circle"
+            android:stateListAnimator="@null"
+            android:text="AIM"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="12dp">
+
+            <ImageButton
+                android:id="@+id/btnFlashBang"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:layout_gravity="center"
+                android:background="@drawable/btn_hud_circle"
+                android:contentDescription="Flash Bang"
+                android:padding="15dp"
+                android:src="@drawable/ic_flashbang" />
+
+            <TextView
+                android:id="@+id/tvFlashBadge"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/badge_pip_white"
+                android:fontFamily="sans-serif-condensed"
+                android:gravity="center"
+                android:text="RDY"
+                android:textColor="@color/tac_bg_deep"
+                android:textSize="8sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="30dp"
+            android:layout_marginBottom="16dp">
+
+            <ImageButton
+                android:id="@+id/btnCooldownDevice"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:layout_gravity="center"
+                android:background="@drawable/btn_hud_circle"
+                android:contentDescription="Vent Heat"
+                android:padding="15dp"
+                android:src="@drawable/ic_vent" />
+
+            <TextView
+                android:id="@+id/tvVentBadge"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="top|end"
+                android:background="@drawable/badge_pip_white"
+                android:backgroundTint="@color/neon_aqua"
+                android:fontFamily="sans-serif-condensed"
+                android:gravity="center"
+                android:text="RDY"
+                android:textColor="@color/tac_bg_deep"
+                android:textSize="8sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- Bottom-Right Thumb Arc: RELOAD + Large FIRE Circle -->
+    <FrameLayout
+        android:layout_width="150dp"
+        android:layout_height="180dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnFire"
+            style="@style/TacHeading"
+            android:layout_width="98dp"
+            android:layout_height="98dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/btn_hud_circle_fire"
+            android:stateListAnimator="@null"
+            android:text="FIRE"
+            android:textColor="@color/white"
+            android:textSize="17sp" />
+
+        <ImageButton
+            android:id="@+id/btnReload"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="20dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/btn_hud_circle"
+            android:contentDescription="Reload"
+            android:padding="14dp"
+            android:src="@drawable/ic_reload" />
+    </FrameLayout>
+
+    <!-- Elimination / Defeat Calling Card Overlay -->
+    <FrameLayout
+        android:id="@+id/callingCardOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="520dp"
+            android:layout_height="156dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_calling_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="18dp">
+
+            <com.neontag.ar.ui.WeaponShowcaseView
+                android:id="@+id/callingCardWeapon"
+                android:layout_width="170dp"
+                android:layout_height="96dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TacLabelMuted"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="TAGGED OUT"
+                    android:textColor="@color/neon_aqua"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvCallingCardTitle"
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DEFEATED • WAVE 1"
+                    android:textSize="22sp"
+                    android:textStyle="bold|italic" />
+
+                <TextView
+                    android:id="@+id/tvCallingCardSub"
+                    style="@style/TacLabelMuted"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ALL COINS, XP &amp; CRATES SAVED!"
+                    android:textColor="@color/neon_gold"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnRetryMatch"
+                        style="@style/TacButtonCobalt"
+                        android:layout_width="110dp"
+                        android:layout_height="36dp"
+                        android:text="RETRY"
+                        android:textSize="12sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnQuitMatch"
+                        style="@style/TacButtonGhost"
+                        android:layout_width="96dp"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="8dp"
+                        android:text="HUB"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_gravity="top|end"
+                android:contentDescription="Rank"
+                android:src="@drawable/ic_hex_rank" />
+        </LinearLayout>
+    </FrameLayout>
+
+</FrameLayout>

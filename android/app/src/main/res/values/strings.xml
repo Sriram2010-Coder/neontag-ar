@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">NeonTag AR</string>
+    <string name="fire">FIRE</string>
+    <string name="aim">AIM</string>
+    <string name="reload">RELOAD</string>
+    <string name="cooldown_device">VENT</string>
+    <string name="flash_bang">FLASH</string>
+</resources>

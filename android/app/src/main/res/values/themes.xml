@@ -1,0 +1,57 @@
+<resources>
+    <style name="Theme.NeonTagAR" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/tac_cobalt</item>
+        <item name="colorSecondary">@color/neon_aqua</item>
+        <item name="android:windowBackground">@color/tac_bg_deep</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <style name="TacButtonCobalt">
+        <item name="android:background">@drawable/btn_beveled_cobalt</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="TacButtonCrimson">
+        <item name="android:background">@drawable/btn_beveled_magenta</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="TacButtonGhost">
+        <item name="android:background">@drawable/btn_ghost_slate</item>
+        <item name="android:textColor">@color/tac_text_primary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="TacHeading">
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">@color/tac_text_primary</item>
+    </style>
+
+    <style name="TacLabelMuted">
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">@color/tac_text_muted</item>
+    </style>
+</resources>

@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tac_bg_deep">
+
+    <com.neontag.ar.ui.TacticalBackdropView
+        android:id="@+id/armoryBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Top Bar -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:background="#66091224"
+            android:paddingHorizontal="20dp">
+
+            <ImageButton
+                android:id="@+id/btnArmoryBack"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/card_tactical"
+                android:contentDescription="Back"
+                android:padding="7dp"
+                android:src="@drawable/ic_back" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_centerInParent="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvArmoryHeaderTitle"
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ARMORY"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+
+                <View
+                    android:layout_width="70dp"
+                    android:layout_height="3dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@color/neon_green" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/pill_hud_dark"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <TextView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:background="@drawable/badge_pip_white"
+                    android:backgroundTint="@color/tac_cobalt"
+                    android:gravity="center"
+                    android:text="N"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvArmoryCoins"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-condensed"
+                    android:fontFeatureSettings="tnum"
+                    android:text="250"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_alignParentBottom="true"
+                android:background="#26FFFFFF" />
+        </RelativeLayout>
+
+        <!-- Main Showcase + Right Stat Inspector -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="12dp">
+
+            <!-- Left 60%: Weapon Name + Floating Showcase -->
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1.45">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvWeaponTitle"
+                            style="@style/TacHeading"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="NTX-9 PULSE"
+                            android:textSize="26sp"
+                            android:textStyle="bold|italic" />
+
+                        <TextView
+                            android:id="@+id/tvWeaponTierBadge"
+                            style="@style/TacHeading"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:background="@drawable/card_tactical"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp"
+                            android:text="MK 1"
+                            android:textColor="@color/neon_gold"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvWeaponLevelSub"
+                        style="@style/TacLabelMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="GUN LEVEL 1  •  NEON CYAN"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <com.neontag.ar.ui.WeaponShowcaseView
+                    android:id="@+id/armoryWeaponShowcase"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginEnd="16dp" />
+            </FrameLayout>
+
+            <!-- Right 40%: Translucent Stat Inspector + Action Buttons -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pill_hud_dark"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="9dp">
+
+                    <TextView
+                        android:id="@+id/tvInspectorTitle"
+                        style="@style/TacLabelMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="WEAPON STATS"
+                        android:textColor="@color/neon_aqua"
+                        android:textSize="10sp" />
+
+                    <!-- 1. Damage -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+                        <TextView style="@style/TacLabelMuted" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="DAMAGE" android:textSize="9sp" />
+                        <TextView android:id="@+id/tvStatDamage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="22 DMG" android:textColor="@color/white" android:textSize="10sp" android:textStyle="bold" />
+                    </LinearLayout>
+                    <com.neontag.ar.ui.SegmentedStatBarView
+                        android:id="@+id/barDamage"
+                        android:layout_width="match_parent"
+                        android:layout_height="5dp"
+                        android:layout_marginTop="2dp" />
+
+                    <!-- 2. Fire Rate -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+                        <TextView style="@style/TacLabelMuted" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="FIRE RATE" android:textSize="9sp" />
+                        <TextView android:id="@+id/tvStatFireRate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="428 RPM" android:textColor="@color/white" android:textSize="10sp" android:textStyle="bold" />
+                    </LinearLayout>
+                    <com.neontag.ar.ui.SegmentedStatBarView
+                        android:id="@+id/barFireRate"
+                        android:layout_width="match_parent"
+                        android:layout_height="5dp"
+                        android:layout_marginTop="2dp" />
+
+                    <!-- 3. Magazine -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+                        <TextView style="@style/TacLabelMuted" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="MAG" android:textSize="9sp" />
+                        <TextView android:id="@+id/tvStatMag" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="24 RDS" android:textColor="@color/white" android:textSize="10sp" android:textStyle="bold" />
+                    </LinearLayout>
+                    <com.neontag.ar.ui.SegmentedStatBarView
+                        android:id="@+id/barMag"
+                        android:layout_width="match_parent"
+                        android:layout_height="5dp"
+                        android:layout_marginTop="2dp" />
+
+                    <!-- 4. Cooling -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+                        <TextView style="@style/TacLabelMuted" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="COOLING" android:textSize="9sp" />
+                        <TextView android:id="@+id/tvStatCooling" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="24 /S" android:textColor="@color/white" android:textSize="10sp" android:textStyle="bold" />
+                    </LinearLayout>
+                    <com.neontag.ar.ui.SegmentedStatBarView
+                        android:id="@+id/barCooling"
+                        android:layout_width="match_parent"
+                        android:layout_height="5dp"
+                        android:layout_marginTop="2dp" />
+
+                    <!-- 5. Optic Lock -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+                        <TextView style="@style/TacLabelMuted" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="OPTIC LOCK" android:textSize="9sp" />
+                        <TextView android:id="@+id/tvStatOptic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:text="64 PX" android:textColor="@color/white" android:textSize="10sp" android:textStyle="bold" />
+                    </LinearLayout>
+                    <com.neontag.ar.ui.SegmentedStatBarView
+                        android:id="@+id/barOptic"
+                        android:layout_width="match_parent"
+                        android:layout_height="5dp"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <!-- Action Buttons Row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnTryWeapon"
+                        style="@style/TacButtonGhost"
+                        android:layout_width="96dp"
+                        android:layout_height="match_parent"
+                        android:text="► TRY"
+                        android:textSize="13sp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnPrimaryArmoryAction"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-condensed"
+                        android:letterSpacing="0.08"
+                        android:stateListAnimator="@null"
+                        android:text="GUNSMITH"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Bottom Dock: Tabs + Rarity Cards / Gunsmith Attachment Slots -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#66091224"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tabWeapons"
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:background="@color/neon_green"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="WEAPONS"
+                    android:textColor="@color/tac_bg_deep"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tabFinishes"
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/card_tactical"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="FINISHES"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tabGunsmith"
+                    style="@style/TacHeading"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/card_tactical"
+                    android:gravity="center"
+                    android:paddingHorizontal="14dp"
+                    android:text="ATTACHMENTS"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="76dp"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/armoryDockContainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
