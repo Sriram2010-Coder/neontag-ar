@@ -125,6 +125,7 @@ class HudOverlayView @JvmOverloads constructor(
     private val popups = mutableListOf<FloatingText>()
     private val startTime = System.currentTimeMillis()
     private var lastFrameMs = startTime
+    private var enterScanEndMs = startTime + 680L
 
     var pose6DoF = Pose6DoF(0f, 0f, 0f)
     var orientation: Orientation3DoF
@@ -576,6 +577,19 @@ class HudOverlayView @JvmOverloads constructor(
             blindPaint.color = if (hideFlashes) 0xFF0A0E18.toInt() else Color.WHITE
             blindPaint.alpha = alpha
             canvas.drawRect(0f, 0f, w, h, blindPaint)
+        }
+
+        // 12. Subtle visor power-on scanline sweep entering the arena
+        if (now < enterScanEndMs && !hideFlashes) {
+            val p = 1f - ((enterScanEndMs - now) / 680f).coerceIn(0f, 1f)
+            val scanY = h * p
+            val fadeAlpha = ((1f - p) * 165).toInt()
+            fillPaint.color = 0xFF3FE0D0.toInt()
+            fillPaint.alpha = fadeAlpha
+            canvas.drawRect(0f, scanY - 3f, w, scanY + 3f, fillPaint)
+            fillPaint.alpha = (fadeAlpha * 0.25f).toInt()
+            canvas.drawRect(0f, (scanY - 34f).coerceAtLeast(0f), w, scanY, fillPaint)
+            fillPaint.alpha = 255
         }
     }
 

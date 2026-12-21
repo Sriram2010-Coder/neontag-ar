@@ -1,5 +1,11 @@
 package com.neontag.ar.updater
 
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -7,8 +13,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatButton
 import androidx.lifecycle.lifecycleScope
 import com.neontag.ar.BuildConfig
+import com.neontag.ar.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -21,7 +29,7 @@ object UpdateDialogHelper {
         activity.lifecycleScope.launch {
             val res = AppUpdateManager.checkForUpdate(activity, BuildConfig.VERSION_NAME)
             if (res is UpdateCheckResult.Available && !activity.isFinishing && !activity.isDestroyed) {
-                showUpdateAvailableDialog(activity, res.release)
+                showTacticalUpdateDialog(activity, res.release)
             }
         }
     }
@@ -35,7 +43,7 @@ object UpdateDialogHelper {
         Toast.makeText(activity, "Checking $repo for updates…", Toast.LENGTH_SHORT).show()
         activity.lifecycleScope.launch {
             when (val res = AppUpdateManager.checkForUpdate(activity, BuildConfig.VERSION_NAME)) {
-                is UpdateCheckResult.Available -> showUpdateAvailableDialog(activity, res.release)
+                is UpdateCheckResult.Available -> showTacticalUpdateDialog(activity, res.release)
                 UpdateCheckResult.UpToDate -> {
                     Toast.makeText(activity, "You're up to date (v${BuildConfig.VERSION_NAME})", Toast.LENGTH_SHORT).show()
                 }
@@ -72,72 +80,91 @@ object UpdateDialogHelper {
             .show()
     }
 
-    private fun showUpdateAvailableDialog(activity: AppCompatActivity, release: ReleaseInfo) {
-        val sizeMb = if (release.apkSizeBytes > 0) {
-            String.format(" • %.1f MB", release.apkSizeBytes / (1024f * 1024f))
-        } else ""
-        AlertDialog.Builder(activity)
-            .setTitle("Update Available: ${release.tagName}")
-            .setMessage(
-                "Current: v${BuildConfig.VERSION_NAME}\nNew: ${release.tagName}$sizeMb\n\n${release.changelog.take(400)}"
+    /**
+     * Sleek dark-navy chamfered tactical update modal with live in-app progress bar
+     * and smooth entrance animation — matches Light Wars AR V8.0.4 modal styling.
+     */
+    private fun showTacticalUpdateDialog(activity: AppCompatActivity, release: ReleaseInfo) {
+        val dialog = Dialog(activity)
+        val view = activity.layoutInflater.inflate(R.layout.dialog_update_tactical, null)
+        dialog.setContentView(view)
+        dialog.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setLayout(
+                (activity.resources.displayMetrics.widthPixels * 0.62f).toInt()
+                    .coerceIn(720, ViewGroup.LayoutParams.MATCH_PARENT),
+                ViewGroup.LayoutParams.WRAP_CONTENT
             )
-            .setPositiveButton("UPDATE NOW") { _, _ ->
-                startInAppDownloadAndInstall(activity, release)
-            }
-            .setNegativeButton("LATER", null)
-            .show()
-    }
+        }
 
-    private fun startInAppDownloadAndInstall(activity: AppCompatActivity, release: ReleaseInfo) {
-        val d = activity.resources.displayMetrics.density
-        val pad = (20 * d).toInt()
-        val statusText = TextView(activity).apply {
-            text = "Downloading ${release.apkFileName}… 0%"
-            textSize = 13f
-        }
-        val progressBar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progress = 0
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = (10 * d).toInt() }
-        }
-        val box = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, pad / 2)
-            addView(statusText)
-            addView(progressBar)
-        }
-        val dialog = AlertDialog.Builder(activity)
-            .setTitle("Updating In-App")
-            .setView(box)
-            .setCancelable(false)
-            .create()
-        dialog.show()
+        val cardRoot = view.findViewById<View>(R.id.updateCardRoot)
+        val tvTitle = view.findViewById<TextView>(R.id.tvUpdateTitle)
+        val tvVersion = view.findViewById<TextView>(R.id.tvUpdateVersionBadge)
+        val tvMeta = view.findViewById<TextView>(R.id.tvUpdateMeta)
+        val tvNotes = view.findViewById<TextView>(R.id.tvUpdateNotes)
+        val progressContainer = view.findViewById<View>(R.id.updateProgressContainer)
+        val tvProgressLabel = view.findViewById<TextView>(R.id.tvUpdateProgressLabel)
+        val tvPercent = view.findViewById<TextView>(R.id.tvUpdatePercent)
+        val pb = view.findViewById<ProgressBar>(R.id.pbUpdateDownload)
+        val buttonsRow = view.findViewById<View>(R.id.updateButtonsRow)
+        val btnLater = view.findViewById<AppCompatButton>(R.id.btnUpdateLater)
+        val btnNow = view.findViewById<AppCompatButton>(R.id.btnUpdateNow)
 
-        activity.lifecycleScope.launch {
-            val result = AppUpdateManager.downloadApk(activity, release) { pct, _, _ ->
-                activity.runOnUiThread {
-                    progressBar.progress = pct
-                    statusText.text = "Downloading ${release.apkFileName}… $pct%"
-                }
-            }
-            withContext(Dispatchers.Main) {
-                dialog.dismiss()
-                result.onSuccess { apkFile ->
-                    val launched = AppUpdateManager.installApk(activity, apkFile)
-                    if (!launched) {
-                        Toast.makeText(
-                            activity,
-                            "Enable 'Allow from this source', then tap CHECK UPDATE again to install.",
-                            Toast.LENGTH_LONG
-                        ).show()
+        tvTitle.text = release.title.uppercase()
+        tvVersion.text = "v${BuildConfig.VERSION_NAME} → ${release.tagName}"
+        val sizeMb = if (release.apkSizeBytes > 0) {
+            String.format("%.1f MB  •  ", release.apkSizeBytes / (1024f * 1024f))
+        } else ""
+        tvMeta.text = "${sizeMb}DOWNLOADS & INSTALLS INSIDE NEONTAG AR"
+        tvNotes.text = release.changelog.take(500)
+
+        btnLater.setOnClickListener { dialog.dismiss() }
+        btnNow.setOnClickListener {
+            dialog.setCancelable(false)
+            buttonsRow.visibility = View.GONE
+            progressContainer.visibility = View.VISIBLE
+            tvProgressLabel.text = "DOWNLOADING ${release.apkFileName}…"
+            tvPercent.text = "0%"
+            pb.progress = 0
+
+            activity.lifecycleScope.launch {
+                val result = AppUpdateManager.downloadApk(activity, release) { pct, _, _ ->
+                    activity.runOnUiThread {
+                        pb.progress = pct
+                        tvPercent.text = "$pct%"
                     }
-                }.onFailure { err ->
-                    Toast.makeText(activity, "Download failed: ${err.message}", Toast.LENGTH_LONG).show()
+                }
+                withContext(Dispatchers.Main) {
+                    dialog.dismiss()
+                    result.onSuccess { apkFile ->
+                        val launched = AppUpdateManager.installApk(activity, apkFile)
+                        if (!launched) {
+                            Toast.makeText(
+                                activity,
+                                "Enable 'Allow from this source', then tap CHECK UPDATE again.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }.onFailure { err ->
+                        Toast.makeText(activity, "Download failed: ${err.message}", Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
+
+        // Smooth pop-in tactical entrance animation
+        cardRoot.alpha = 0f
+        cardRoot.scaleX = 0.90f
+        cardRoot.scaleY = 0.90f
+        cardRoot.translationY = 26f
+        dialog.show()
+        cardRoot.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .translationY(0f)
+            .setDuration(260L)
+            .setInterpolator(DecelerateInterpolator(1.8f))
+            .start()
     }
 }

@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
         })
         showSection(HubSection.HOME)
         refreshUi()
+        playEnterAnimation()
         com.neontag.ar.updater.UpdateDialogHelper.checkSilentlyOnLaunch(this)
 
         if (authManager.isLiveFirebaseReady() && repo.getProfile().isGuest) {
@@ -91,6 +92,21 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         enableImmersiveFullscreen()
         refreshUi()
+    }
+
+    /** Crisp tactical fade + gentle slide-up entrance when launching the game. */
+    private fun playEnterAnimation() {
+        val root = binding.root
+        root.alpha = 0f
+        root.scaleX = 1.04f
+        root.scaleY = 1.04f
+        root.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(460L)
+            .setInterpolator(android.view.animation.DecelerateInterpolator(2.0f))
+            .start()
     }
 
     private fun enableImmersiveFullscreen() {
