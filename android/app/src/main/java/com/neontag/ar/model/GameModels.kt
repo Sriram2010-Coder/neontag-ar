@@ -314,7 +314,10 @@ data class PlayerProfile(
     val notificationsEnabled: Boolean = false,
     val diagnosticsEnabled: Boolean = false,
     val liteModeEnabled: Boolean = false,
-    val invertXAim: Boolean = false
+    val invertXAim: Boolean = false,
+    val hipSensitivity: Float = 1.0f,
+    val adsSensitivity: Float = 0.65f,
+    val aimHoldMode: Boolean = false
 ) {
     val rankTier: RankTier get() = RankTier.fromXp(xp)
 

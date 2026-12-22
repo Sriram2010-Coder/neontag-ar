@@ -10,6 +10,11 @@
         android:layout_height="match_parent"
         android:keepScreenOn="true" />
 
+    <com.neontag.ar.ui.WeaponGlView
+        android:id="@+id/weaponGlView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <com.neontag.ar.ui.HudOverlayView
         android:id="@+id/hudOverlay"
         android:layout_width="match_parent"
@@ -59,6 +64,19 @@
             android:paddingHorizontal="10dp"
             android:text="HD • +0 EV"
             android:textColor="@color/neon_aqua"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/btnRecenterAim"
+            style="@style/TacHeading"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/pill_hud_dark"
+            android:gravity="center"
+            android:paddingHorizontal="10dp"
+            android:text="⌖ CENTER"
+            android:textColor="@color/white"
             android:textSize="10sp" />
     </LinearLayout>
 

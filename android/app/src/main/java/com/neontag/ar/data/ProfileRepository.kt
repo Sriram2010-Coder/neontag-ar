@@ -339,7 +339,10 @@ class ProfileRepository(
         notificationsEnabled: Boolean = cached.notificationsEnabled,
         diagnosticsEnabled: Boolean = cached.diagnosticsEnabled,
         liteModeEnabled: Boolean = cached.liteModeEnabled,
-        invertXAim: Boolean = cached.invertXAim
+        invertXAim: Boolean = cached.invertXAim,
+        hipSensitivity: Float = cached.hipSensitivity,
+        adsSensitivity: Float = cached.adsSensitivity,
+        aimHoldMode: Boolean = cached.aimHoldMode
     ): PlayerProfile {
         return updateProfile { profile ->
             profile.copy(
@@ -350,7 +353,10 @@ class ProfileRepository(
                 notificationsEnabled = notificationsEnabled,
                 diagnosticsEnabled = diagnosticsEnabled,
                 liteModeEnabled = liteModeEnabled,
-                invertXAim = invertXAim
+                invertXAim = invertXAim,
+                hipSensitivity = hipSensitivity.coerceIn(0.4f, 2.5f),
+                adsSensitivity = adsSensitivity.coerceIn(0.25f, 1.8f),
+                aimHoldMode = aimHoldMode
             )
         }
     }

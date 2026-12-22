@@ -424,6 +424,73 @@
                                 android:layout_height="30dp" />
                         </LinearLayout>
 
+                        <LinearLayout
+                            android:id="@+id/rowAimHold"
+                            android:layout_width="match_parent"
+                            android:layout_height="68dp"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="18dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="HOLD TO AIM (ADS)" android:textSize="14sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Hold AIM button instead of tap-toggling sights." android:textColor="@color/tac_text_muted" android:textSize="12sp" />
+                            </LinearLayout>
+
+                            <com.neontag.ar.ui.TacToggleSwitch
+                                android:id="@+id/swAimHold"
+                                android:layout_width="56dp"
+                                android:layout_height="30dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="18dp"
+                            android:paddingVertical="10dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal">
+                                <TextView style="@style/TacHeading" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="HIP GYRO SENSITIVITY" android:textSize="13sp" />
+                                <TextView android:id="@+id/tvHipSensVal" style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1.00x" android:textColor="@color/neon_aqua" android:textSize="13sp" />
+                            </LinearLayout>
+
+                            <SeekBar
+                                android:id="@+id/sbHipSensitivity"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:max="150"
+                                android:progress="50" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:orientation="horizontal">
+                                <TextView style="@style/TacHeading" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="ADS GYRO SENSITIVITY" android:textSize="13sp" />
+                                <TextView android:id="@+id/tvAdsSensVal" style="@style/TacHeading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0.65x" android:textColor="@color/neon_aqua" android:textSize="13sp" />
+                            </LinearLayout>
+
+                            <SeekBar
+                                android:id="@+id/sbAdsSensitivity"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:max="120"
+                                android:progress="35" />
+                        </LinearLayout>
+
                         <TextView
                             style="@style/TacLabelMuted"
                             android:layout_width="wrap_content"
@@ -620,7 +687,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:lineSpacingExtra="4dp"
-                            android:text="NeonTag AR v1.0.7 — Zero ARCore required.\nPowered by CameraX, 6DoF Gyroscope, and on-device ML Kit Pose Detection."
+                            android:text="NeonTag AR v1.1.0 — Zero ARCore required.\nPowered by CameraX, OpenGL ES 3D, 1:1 Gyroscope, and ML Kit Pose Detection."
                             android:textColor="@color/tac_text_muted"
                             android:textSize="13sp" />
 

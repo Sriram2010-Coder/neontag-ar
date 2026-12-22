@@ -101,6 +101,10 @@ class ArenaActivity : AppCompatActivity() {
     private var torchEnabled: Boolean = false
     private var isFireHeld: Boolean = false
     private var lastOverheatToastMs: Long = 0L
+    private var fireDragLastX: Float = 0f
+    private var fireDragLastY: Float = 0f
+    private var touchYawOffsetDeg: Float = 0f
+    private var touchPitchOffsetDeg: Float = 0f
 
     private val cameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -130,11 +134,20 @@ class ArenaActivity : AppCompatActivity() {
             val state = blaster.getState(now)
             val isBlinded = now < state.blindedUntilMs
 
+            val profileNow = repo.getProfile()
+            gyroTracker.sensitivityMultiplier = if (binding.hudOverlay.isAiming) {
+                profileNow.adsSensitivity
+            } else {
+                profileNow.hipSensitivity
+            }
+
             binding.hudOverlay.ammo = state.ammo
             binding.hudOverlay.maxAmmo = state.maxAmmo
             binding.hudOverlay.heat = state.heat
             binding.hudOverlay.isOverheated = state.isOverheated
             binding.hudOverlay.isReloading = state.isReloading
+            binding.weaponGlView.isReloading = state.isReloading
+            binding.weaponGlView.isEliminated = binding.hudOverlay.isEliminated
 
             if (mode == MODE_SOLO) {
                 val dmgEvent = soloEngine.update(deltaSec, playerBlinded = isBlinded)
@@ -269,6 +282,10 @@ class ArenaActivity : AppCompatActivity() {
         binding.hudOverlay.liteMode = profile.liteModeEnabled
         binding.hudOverlay.reticleRadiusPx = blaster.effectiveReticleRadiusPx()
 
+        binding.weaponGlView.weapon = profile.equippedWeapon
+        binding.weaponGlView.skinId = profile.equippedSkinId
+        binding.weaponGlView.hideFlashes = profile.hideFlashes
+
         binding.callingCardWeapon.weapon = profile.equippedWeapon
         binding.callingCardWeapon.skinId = profile.equippedSkinId
         binding.callingCardWeapon.bobbing = false
@@ -301,15 +318,18 @@ class ArenaActivity : AppCompatActivity() {
         gyroTracker = GyroTracker(
             context = this,
             onPoseChanged = { pose ->
+                val rawYaw = pose.yawDeg + touchYawOffsetDeg
                 val adjustedYaw = if (repo.getProfile().invertXAim) {
-                    com.neontag.ar.engine.GyroMath.normalizeAngle360(360f - pose.yawDeg)
+                    com.neontag.ar.engine.GyroMath.normalizeAngle360(360f - rawYaw)
                 } else {
-                    pose.yawDeg
+                    com.neontag.ar.engine.GyroMath.normalizeAngle360(rawYaw)
                 }
-                val adjustedPose = pose.copy(yawDeg = adjustedYaw)
+                val adjustedPitch = (pose.pitchDeg + touchPitchOffsetDeg).coerceIn(-82f, 82f)
+                val adjustedPose = pose.copy(yawDeg = adjustedYaw, pitchDeg = adjustedPitch)
                 latestAdjustedPose = adjustedPose
                 latestAdjustedOrientation = adjustedPose.toOrientation()
                 binding.hudOverlay.pose6DoF = adjustedPose
+                binding.weaponGlView.gyroRollDeg = adjustedPose.rollDeg
             }
         ) { orientation ->
             val p = repo.getProfile()
@@ -356,8 +376,8 @@ class ArenaActivity : AppCompatActivity() {
                 if (repo.getProfile().soundEnabled) {
                     soundSynth.playWeaponShot(curWeapon)
                 }
-                binding.hudOverlay.triggerLaserBeam(skinId)
-                handleShotHit(res.damage)
+                binding.weaponGlView.triggerShot(now)
+                handleShotHit(res.damage, skinId)
             }
             FireResult.EmptyAmmo -> {
                 blaster.startReload(now)
@@ -378,8 +398,20 @@ class ArenaActivity : AppCompatActivity() {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     isFireHeld = true
+                    fireDragLastX = event.rawX
+                    fireDragLastY = event.rawY
                     v.isPressed = true
                     performFire(System.currentTimeMillis())
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - fireDragLastX
+                    val dy = event.rawY - fireDragLastY
+                    fireDragLastX = event.rawX
+                    fireDragLastY = event.rawY
+                    val sens = if (binding.hudOverlay.isAiming) 0.045f else 0.085f
+                    touchYawOffsetDeg = (touchYawOffsetDeg + dx * sens) % 360f
+                    touchPitchOffsetDeg = (touchPitchOffsetDeg - dy * sens).coerceIn(-45f, 45f)
                     true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -392,11 +424,36 @@ class ArenaActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnAim.setOnClickListener {
-            val aiming = !binding.hudOverlay.isAiming
-            binding.hudOverlay.isAiming = aiming
-            binding.btnAim.text = "AIM"
-            binding.btnAim.setTextColor(if (aiming) 0xFFFFD166.toInt() else 0xFFFFFFFF.toInt())
+        binding.btnAim.setOnTouchListener { v, event ->
+            if (repo.getProfile().aimHoldMode) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        setAimState(true)
+                        v.isPressed = true
+                        true
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        setAimState(false)
+                        v.isPressed = false
+                        true
+                    }
+                    else -> true
+                }
+            } else {
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    setAimState(!binding.hudOverlay.isAiming)
+                    v.performClick()
+                }
+                true
+            }
+        }
+
+        binding.btnRecenterAim.setOnClickListener {
+            gyroTracker.recenterTranslation()
+            touchYawOffsetDeg = 0f
+            touchPitchOffsetDeg = 0f
+            vibrate(18L)
+            Toast.makeText(this, "Aim recentered", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnReload.setOnClickListener {
@@ -439,6 +496,7 @@ class ArenaActivity : AppCompatActivity() {
                 binding.hudOverlay.equippedWeapon = nextWeapon
                 binding.hudOverlay.weaponUpgrades = nextUpgrades
                 binding.hudOverlay.reticleRadiusPx = blaster.effectiveReticleRadiusPx()
+                binding.weaponGlView.weapon = nextWeapon
                 binding.btnSwapWeapon.text = "SWAP • ${nextWeapon.codeName}"
                 vibrate(18L)
             }
@@ -466,29 +524,44 @@ class ArenaActivity : AppCompatActivity() {
         }
     }
 
-    private fun handleShotHit(damage: Int) {
+    private fun setAimState(aiming: Boolean) {
+        binding.hudOverlay.isAiming = aiming
+        binding.weaponGlView.isAiming = aiming
+        binding.btnAim.text = "AIM"
+        binding.btnAim.setTextColor(if (aiming) 0xFFFFD166.toInt() else 0xFFFFFFFF.toInt())
+    }
+
+    private fun handleShotHit(damage: Int, skinId: String) {
         if (mode == MODE_PRACTICE || mode == MODE_PVP) {
             val profile = repo.getProfile()
             val w = binding.hudOverlay.width.toFloat().coerceAtLeast(1080f)
             val h = binding.hudOverlay.height.toFloat().coerceAtLeast(720f)
+            val reticleRad = binding.hudOverlay.reticleRadiusPx * (if (binding.hudOverlay.isAiming) 0.50f else 1f)
             val result = HitDetectionEngine.checkReticleHit(
                 humans = latestHumans,
                 reticleCenterX = w * 0.5f,
                 reticleCenterY = h * 0.5f,
-                reticleRadiusPx = binding.hudOverlay.reticleRadiusPx,
+                reticleRadiusPx = reticleRad,
                 forgivenessPx = 22f,
                 teamFilterEnabled = profile.teamFilterEnabled,
                 teamColorRgb = profile.teamFilterColorHex
             )
-            if (result.hit) {
+            if (result.hit && result.target != null) {
+                val tx = result.target.box.centerX()
+                val ty = if (result.hitZone == com.neontag.ar.vision.HitZone.HEAD && result.target.headBox != null) {
+                    result.target.headBox.centerY()
+                } else {
+                    result.target.box.centerY()
+                }
+                binding.hudOverlay.triggerLaserBeam(skinId, tx, ty)
                 practiceHits += 1
                 val isHead = result.hitZone == com.neontag.ar.vision.HitZone.HEAD
                 val scaledDmg = (damage * result.damageMultiplier).roundToInt().coerceAtLeast(1)
                 if (repo.getProfile().soundEnabled) soundSynth.playHitConfirm()
                 binding.hudOverlay.triggerHitMarker(
                     damageText = "-$scaledDmg",
-                    screenX = w * 0.5f,
-                    screenY = h * 0.48f,
+                    screenX = tx,
+                    screenY = ty,
                     isKill = false,
                     isHeadshot = isHead
                 )
@@ -504,17 +577,33 @@ class ArenaActivity : AppCompatActivity() {
                         }
                     }
                 }
-            } else if (result.filteredOutByTeamColor) {
-                Toast.makeText(this, "Filtered by Team Shirt Color", Toast.LENGTH_SHORT).show()
+            } else {
+                binding.hudOverlay.triggerLaserBeam(skinId)
+                if (result.filteredOutByTeamColor) {
+                    Toast.makeText(this, "Filtered by Team Shirt Color", Toast.LENGTH_SHORT).show()
+                }
             }
             return
         }
-        if (mode != MODE_SOLO) return
+        if (mode != MODE_SOLO) {
+            binding.hudOverlay.triggerLaserBeam(skinId)
+            return
+        }
         val isAiming = binding.hudOverlay.isAiming
-        val fovH = if (isAiming) 45f else 65f
-        val fovV = if (isAiming) 30f else 42f
+        val isSniper = repo.getProfile().equippedWeapon == WeaponType.AWP
+        val fovH = when {
+            isAiming && isSniper -> 28f
+            isAiming -> 44f
+            else -> 65f
+        }
+        val fovV = when {
+            isAiming && isSniper -> 18f
+            isAiming -> 29f
+            else -> 42f
+        }
         val w = binding.hudOverlay.width.toFloat().coerceAtLeast(1080f)
         val h = binding.hudOverlay.height.toFloat().coerceAtLeast(720f)
+        val reticleRad = binding.hudOverlay.reticleRadiusPx * (if (isAiming) 0.50f else 1f)
         val hit = soloEngine.fireAtReticle6DoF(
             pose = latestAdjustedPose,
             fovHorizontalDeg = fovH,
@@ -522,9 +611,10 @@ class ArenaActivity : AppCompatActivity() {
             screenWidthPx = w,
             screenHeightPx = h,
             damage = damage,
-            reticleRadiusPx = binding.hudOverlay.reticleRadiusPx
+            reticleRadiusPx = reticleRad
         )
         if (hit != null) {
+            binding.hudOverlay.triggerLaserBeam(skinId, hit.screenX, hit.screenY)
             if (hit.killed) {
                 if (repo.getProfile().soundEnabled) soundSynth.playKillConfirm()
                 binding.hudOverlay.triggerHitMarker(
@@ -559,6 +649,8 @@ class ArenaActivity : AppCompatActivity() {
                 )
                 vibrate(if (hit.isHeadshot) 22L else 14L)
             }
+        } else {
+            binding.hudOverlay.triggerLaserBeam(skinId)
         }
     }
 
@@ -706,6 +798,7 @@ class ArenaActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         enableImmersiveFullscreen()
+        binding.weaponGlView.onResume()
         gyroTracker.start()
         lastTickMs = System.currentTimeMillis()
         mainHandler.post(gameLoop)
@@ -714,6 +807,7 @@ class ArenaActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         isFireHeld = false
+        binding.weaponGlView.onPause()
         mainHandler.removeCallbacks(gameLoop)
         gyroTracker.stop()
     }

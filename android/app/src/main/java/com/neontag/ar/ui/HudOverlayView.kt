@@ -159,6 +159,8 @@ class HudOverlayView @JvmOverloads constructor(
     private var reloadProgress: Float = 0f
 
     private var beamUntilMs: Long = 0L
+    private var beamTargetX: Float = -1f
+    private var beamTargetY: Float = -1f
     private var hitMarkerUntilMs: Long = 0L
     private var hitMarkerIsHeadshot: Boolean = false
     private var hitMarkerIsKill: Boolean = false
@@ -197,11 +199,13 @@ class HudOverlayView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun triggerLaserBeam(skinId: String) {
+    fun triggerLaserBeam(skinId: String, targetX: Float = -1f, targetY: Float = -1f) {
         equippedSkinId = skinId
         val now = System.currentTimeMillis()
         fireTimeMs = now
         beamUntilMs = now + 95L
+        beamTargetX = targetX
+        beamTargetY = targetY
         invalidate()
     }
 
@@ -405,38 +409,26 @@ class HudOverlayView @JvmOverloads constructor(
             canvas.drawText(box.label, box.rect.centerX(), tagY - 12f, textPaint)
         }
 
-        // 3. Dual-core laser beam shooting straight forward from barrel tip to reticle
+        // 3. Dual-core impact-clamped laser tracer from barrel tip straight to hit point (or reticle)
         val recoilAge = now - fireTimeMs
         val recoilNorm = if (recoilAge in 0L..140L) (1f - recoilAge / 140f) else 0f
-        val muzzleX = cx + (1f - aimProgress) * (w * 0.055f)
-        val muzzleY = lerpFloat(h * 0.63f, cy + 8f, aimProgress)
+        val muzzleX = cx + (1f - aimProgress) * (w * 0.11f)
+        val muzzleY = lerpFloat(h * 0.68f, cy + h * 0.08f, aimProgress)
+        val endX = if (beamTargetX >= 0f) beamTargetX else cx
+        val endY = if (beamTargetY >= 0f) beamTargetY else cy
         if (now < beamUntilMs) {
             beamPaint.color = primaryColor
             beamPaint.alpha = if (hideFlashes) 130 else 235
-            canvas.drawLine(muzzleX, muzzleY, cx, cy, beamPaint)
+            canvas.drawLine(muzzleX, muzzleY, endX, endY, beamPaint)
             beamPaint.color = Color.WHITE
             beamPaint.strokeWidth = 3f
-            canvas.drawLine(muzzleX, muzzleY, cx, cy, beamPaint)
+            canvas.drawLine(muzzleX, muzzleY, endX, endY, beamPaint)
             beamPaint.strokeWidth = 7f
         }
 
-        // 4. First-Person Gloved Hands & Down-The-Barrel Weapon Viewmodel (Hip + ADS + Reload!)
-        FirstPersonWeaponRenderer.draw(
-            canvas = canvas,
-            w = w,
-            h = h,
-            weapon = equippedWeapon,
-            accentColor = primaryColor,
-            aimProgress = aimProgress,
-            reloadProgress = reloadProgress,
-            recoilNorm = recoilNorm,
-            elapsedSec = elapsedSec,
-            gyroRollDeg = pose6DoF.rollDeg,
-            isMuzzleFlashing = now < beamUntilMs,
-            hideFlashes = hideFlashes
-        )
+        // 4. OpenGL ES 3D WeaponGlView renders directly beneath HudOverlayView for true 3D depth!
 
-        // 5. Crisp ADS Sight Alignment Ring (weapon already carries its own 3D sight/optic!)
+        // 5. Crisp ADS Sight Lens Frame (2.5x sniper reticle for AWP; open holographic glow ring otherwise)
         if (aimProgress > 0.35f) {
             drawAdsOpticOverlay(canvas, cx, cy, aimProgress)
         }
@@ -477,9 +469,11 @@ class HudOverlayView @JvmOverloads constructor(
         }
         popupPaint.alpha = 255
 
-        // 7. Crisp center reticle
-        val fireSpread = if (recoilAge in 0L..140L) (1f - recoilAge / 140f) * 14f else 0f
-        val r = (if (isAiming) reticleRadiusPx * 0.58f else reticleRadiusPx) + fireSpread
+        // 7. Crisp center reticle (50% tighter in ADS, subtle per-shot recoil bloom)
+        val fireSpread = if (recoilAge in 0L..140L) {
+            (1f - recoilAge / 140f) * (if (isAiming) 7f else 15f)
+        } else 0f
+        val r = (reticleRadiusPx * (1f - aimProgress * 0.50f)) + fireSpread
         reticlePaint.color = if (isAiming) 0xFFFF3D5E.toInt() else primaryColor
         reticlePaint.alpha = if (isAiming) 245 else 215
         canvas.drawCircle(cx, cy, r, reticlePaint)

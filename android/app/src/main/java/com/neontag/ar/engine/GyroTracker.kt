@@ -150,13 +150,13 @@ object GyroMath {
 }
 
 /**
- * Non-ARCore 6DoF Tracker:
- * - 3DoF Rotation: TYPE_GAME_ROTATION_VECTOR (camera-forward -Z vector, gimbal-lock free, smoothed)
- * - 3DoF Translation: TYPE_LINEAR_ACCELERATION (deadzone + velocity damping + drift recentering)
+ * Precision 1:1 Non-ARCore Tracker:
+ * - Instant, drift-free TYPE_GAME_ROTATION_VECTOR with subtle 0.82f jitter smoothing
+ * - Incremental sensitivity multiplier (Hip vs ADS precision) + one-tap Recenter Aim
  */
 class GyroTracker(
     context: Context,
-    private val smoothingAlpha: Float = 0.28f,
+    private val smoothingAlpha: Float = 0.82f,
     private val onPoseChanged: ((Pose6DoF) -> Unit)? = null,
     private val onOrientationChanged: (Orientation3DoF) -> Unit
 ) : SensorEventListener {
@@ -165,22 +165,18 @@ class GyroTracker(
     private val gameRotationSensor: Sensor? =
         sensorManager.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
             ?: sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-    private val linearAccelSensor: Sensor? =
-        sensorManager.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)
 
     private val rotationMatrix = FloatArray(9)
     private var hasInitialSample = false
+    private var prevRawYaw = 0f
+    private var prevRawPitch = 0f
+    private var accumYaw = 0f
+    private var accumPitch = 0f
 
-    // 3DoF translational state (clamped to +/-2.5m play bubble so non-ARCore tracking never drifts away)
-    private var velX = 0f
-    private var velY = 0f
-    private var velZ = 0f
-    private var posX = 0f
-    private var posY = 0f
-    private var posZ = 0f
-    private var lastAccelTimestampNs = 0L
+    @Volatile
+    var sensitivityMultiplier: Float = 1.0f
 
-    val has6DoF: Boolean get() = gameRotationSensor != null && linearAccelSensor != null
+    val has6DoF: Boolean get() = gameRotationSensor != null
 
     var latestOrientation: Orientation3DoF = Orientation3DoF(0f, 0f, 0f)
         private set
@@ -190,15 +186,10 @@ class GyroTracker(
 
     fun start() {
         hasInitialSample = false
-        velX = 0f; velY = 0f; velZ = 0f
-        posX = 0f; posY = 0f; posZ = 0f
-        lastAccelTimestampNs = 0L
-
+        accumYaw = 0f
+        accumPitch = 0f
         gameRotationSensor?.let {
-            sensorManager.registerListener(this, it, 16_667)
-        }
-        linearAccelSensor?.let {
-            sensorManager.registerListener(this, it, 16_667)
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
         }
     }
 
@@ -207,78 +198,55 @@ class GyroTracker(
     }
 
     fun recenterTranslation() {
-        velX = 0f; velY = 0f; velZ = 0f
-        posX = 0f; posY = 0f; posZ = 0f
+        hasInitialSample = false
+        accumYaw = 0f
+        accumPitch = 0f
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        when (event.sensor.type) {
-            Sensor.TYPE_GAME_ROTATION_VECTOR, Sensor.TYPE_ROTATION_VECTOR -> {
-                SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
-                val raw = GyroMath.computeCameraForwardOrientation(rotationMatrix)
-                val smoothed = if (!hasInitialSample) {
-                    hasInitialSample = true
-                    raw
-                } else {
-                    Orientation3DoF(
-                        yawDeg = GyroMath.smoothAngleDeg(latestOrientation.yawDeg, raw.yawDeg, smoothingAlpha),
-                        pitchDeg = latestOrientation.pitchDeg + (raw.pitchDeg - latestOrientation.pitchDeg) * smoothingAlpha,
-                        rollDeg = latestOrientation.rollDeg + (raw.rollDeg - latestOrientation.rollDeg) * smoothingAlpha
-                    )
-                }
-                latestOrientation = smoothed
-                val pose = Pose6DoF(
-                    yawDeg = smoothed.yawDeg,
-                    pitchDeg = smoothed.pitchDeg,
-                    rollDeg = smoothed.rollDeg,
-                    posX = posX,
-                    posY = posY,
-                    posZ = posZ
-                )
-                latestPose = pose
-                onOrientationChanged(smoothed)
-                onPoseChanged?.invoke(pose)
-            }
+        if (event.sensor.type != Sensor.TYPE_GAME_ROTATION_VECTOR &&
+            event.sensor.type != Sensor.TYPE_ROTATION_VECTOR
+        ) return
 
-            Sensor.TYPE_LINEAR_ACCELERATION -> {
-                if (lastAccelTimestampNs == 0L) {
-                    lastAccelTimestampNs = event.timestamp
-                    return
-                }
-                val dt = ((event.timestamp - lastAccelTimestampNs) / 1_000_000_000f).coerceIn(0f, 0.05f)
-                lastAccelTimestampNs = event.timestamp
+        SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+        val raw = GyroMath.computeCameraForwardOrientation(rotationMatrix)
 
-                // Transform device-space linear accel into world space via latest rotation matrix
-                val axDev = deadzone(event.values[0], 0.18f)
-                val ayDev = deadzone(event.values[1], 0.18f)
-                val azDev = deadzone(event.values[2], 0.18f)
+        if (!hasInitialSample) {
+            hasInitialSample = true
+            prevRawYaw = raw.yawDeg
+            prevRawPitch = raw.pitchDeg
+            accumYaw = raw.yawDeg
+            accumPitch = raw.pitchDeg
+            latestOrientation = raw
+        } else {
+            val dYaw = GyroMath.shortestAngleDiffDeg(raw.yawDeg, prevRawYaw)
+            val dPitch = raw.pitchDeg - prevRawPitch
+            prevRawYaw = raw.yawDeg
+            prevRawPitch = raw.pitchDeg
 
-                val axWorld = rotationMatrix[0] * axDev + rotationMatrix[1] * ayDev + rotationMatrix[2] * azDev
-                val ayWorld = rotationMatrix[3] * axDev + rotationMatrix[4] * ayDev + rotationMatrix[5] * azDev
-                val azWorld = rotationMatrix[6] * axDev + rotationMatrix[7] * ayDev + rotationMatrix[8] * azDev
+            val sens = sensitivityMultiplier.coerceIn(0.25f, 2.5f)
+            // Tiny micro-jitter deadband (<0.02 deg) keeps reticle rock-steady without feeling sluggish
+            val scaledDYaw = if (abs(dYaw) < 0.02f) 0f else dYaw * sens
+            val scaledDPitch = if (abs(dPitch) < 0.02f) 0f else dPitch * sens
 
-                // Integrate with strong velocity damping + gentle spring-back to kill accelerometer drift
-                val damp = 0.86f
-                velX = (velX + axWorld * dt) * damp
-                velY = (velY + ayWorld * dt) * damp
-                velZ = (velZ + azWorld * dt) * damp
+            accumYaw = GyroMath.normalizeAngle360(accumYaw + scaledDYaw)
+            accumPitch = (accumPitch + scaledDPitch).coerceIn(-82f, 82f)
 
-                posX = (posX + velX * dt * 2.4f).coerceIn(-2.2f, 2.2f) * 0.992f
-                posY = (posY + velY * dt * 2.4f).coerceIn(-2.2f, 2.2f) * 0.992f
-                posZ = (posZ + velZ * dt * 1.8f).coerceIn(-1.2f, 1.2f) * 0.992f
-
-                val pose = Pose6DoF(
-                    yawDeg = latestOrientation.yawDeg,
-                    pitchDeg = latestOrientation.pitchDeg,
-                    rollDeg = latestOrientation.rollDeg,
-                    posX = posX,
-                    posY = posY,
-                    posZ = posZ
-                )
-                latestPose = pose
-                onPoseChanged?.invoke(pose)
-            }
+            latestOrientation = Orientation3DoF(
+                yawDeg = GyroMath.smoothAngleDeg(latestOrientation.yawDeg, accumYaw, smoothingAlpha),
+                pitchDeg = latestOrientation.pitchDeg + (accumPitch - latestOrientation.pitchDeg) * smoothingAlpha,
+                rollDeg = latestOrientation.rollDeg + (raw.rollDeg - latestOrientation.rollDeg) * smoothingAlpha
+            )
         }
+
+        val pose = Pose6DoF(
+            yawDeg = latestOrientation.yawDeg,
+            pitchDeg = latestOrientation.pitchDeg,
+            rollDeg = latestOrientation.rollDeg
+        )
+        latestPose = pose
+        onOrientationChanged(latestOrientation)
+        onPoseChanged?.invoke(pose)
     }
 
     private fun deadzone(v: Float, threshold: Float): Float = if (abs(v) < threshold) 0f else v

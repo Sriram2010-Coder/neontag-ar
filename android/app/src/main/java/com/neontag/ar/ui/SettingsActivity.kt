@@ -243,6 +243,27 @@ class SettingsActivity : AppCompatActivity() {
         binding.swInvertX.onCheckedChangeListener = { checked ->
             repo.updateSettings(invertXAim = checked)
         }
+        binding.swAimHold.onCheckedChangeListener = { checked ->
+            repo.updateSettings(aimHoldMode = checked)
+        }
+        binding.sbHipSensitivity.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                val sens = 0.50f + (progress / 100f) // 0.50x .. 2.00x
+                binding.tvHipSensVal.text = String.format("%.2fx", sens)
+                if (fromUser) repo.updateSettings(hipSensitivity = sens)
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar?) = Unit
+        })
+        binding.sbAdsSensitivity.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                val sens = 0.30f + (progress / 100f) // 0.30x .. 1.50x
+                binding.tvAdsSensVal.text = String.format("%.2fx", sens)
+                if (fromUser) repo.updateSettings(adsSensitivity = sens)
+            }
+            override fun onStartTrackingTouch(sb: android.widget.SeekBar?) = Unit
+            override fun onStopTrackingTouch(sb: android.widget.SeekBar?) = Unit
+        })
         binding.swTeamFilter.onCheckedChangeListener = { checked ->
             repo.updateTeamFilter(checked, repo.getProfile().teamFilterColorHex)
         }
@@ -414,13 +435,18 @@ class SettingsActivity : AppCompatActivity() {
         binding.swFlickReload.isChecked = p.flickToReload
         binding.swLiteMode.isChecked = p.liteModeEnabled
         binding.swInvertX.isChecked = p.invertXAim
+        binding.swAimHold.isChecked = p.aimHoldMode
+        binding.sbHipSensitivity.progress = ((p.hipSensitivity - 0.50f) * 100f).toInt().coerceIn(0, 150)
+        binding.tvHipSensVal.text = String.format("%.2fx", p.hipSensitivity)
+        binding.sbAdsSensitivity.progress = ((p.adsSensitivity - 0.30f) * 100f).toInt().coerceIn(0, 120)
+        binding.tvAdsSensVal.text = String.format("%.2fx", p.adsSensitivity)
         binding.swTeamFilter.isChecked = p.teamFilterEnabled
         binding.swNotifications.isChecked = p.notificationsEnabled
         binding.swDiagnostics.isChecked = p.diagnosticsEnabled
 
         binding.tvAboutInfo.text =
-            "NeonTag AR v1.0.0 — Zero ARCore required.\n" +
-                "Engine: CameraX + 3DoF Gyroscope + ML Kit Pose Detection\n" +
+            "NeonTag AR v${com.neontag.ar.BuildConfig.VERSION_NAME} — Zero ARCore required.\n" +
+                "Engine: CameraX + OpenGL ES 3D + 1:1 Gyroscope + ML Kit Pose Detection\n" +
                 "Firebase Live Config: ${if (firebaseReady) "Connected" else "Offline / Guest Fallback"}"
 
         renderTeamColorChips()
