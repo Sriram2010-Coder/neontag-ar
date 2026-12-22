@@ -3,400 +3,739 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NeonTag AR — Real-Life AR Laser Tag for Any Android Phone</title>
-  <meta name="description" content="Turn your living room, street, or backyard into a real-life tactical laser tag arena with zero ARCore required. Play Solo Drone Waves or 3v3 PvP on Android." />
+  <title>NEONTAG AR — Real-Life Layered AR Laser Tag</title>
+  <meta name="description" content="Multi-layered AR laser tag for Android. Zero ARCore required. OpenGL ES 3D viewmodels, 1:1 drift-free gyroscope, ML Kit 2x headshots, and live cloud multiplayer." />
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,700;1,800&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-deep: #070C18;
-      --bg-card: #101A30;
-      --bg-card-hi: #162340;
-      --cyan: #3FE0D0;
+      --bg: #070B14;
+      --surface: #0D1424;
+      --surface-2: #121C32;
+      --ink: #F4F8FF;
+      --muted: #8FA3C4;
+      --hairline: rgba(255, 255, 255, 0.11);
+      --accent: #3FE0D0;
+      --accent-glow: rgba(63, 224, 208, 0.32);
       --emerald: #1EB963;
-      --cobalt: #2D68F0;
       --crimson: #FF2A6D;
       --gold: #FFD166;
-      --text: #F2F7FF;
-      --muted: #8FA3C7;
-      --border: rgba(63, 224, 208, 0.22);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 75% 15%, rgba(45,104,240,0.20), transparent 48%),
-                  radial-gradient(circle at 18% 70%, rgba(63,224,208,0.12), transparent 45%),
-                  var(--bg-deep);
-      color: var(--text);
-      line-height: 1.55;
+      background: var(--bg);
+      color: var(--ink);
       overflow-x: hidden;
+      line-height: 1.55;
     }
-    h1, h2, h3, .tac {
+
+    .display {
       font-family: 'Barlow Condensed', sans-serif;
-      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .serif-accent {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    /* Minimal Top Bar */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+      height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(20px, 4vw, 56px);
+      background: rgba(7, 11, 20, 0.55);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+      transition: background .3s;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none; color: var(--ink);
+    }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 0 18px var(--accent-glow); }
+    .brand-name { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; font-style: italic; letter-spacing: .06em; }
+    .nav-center { display: flex; gap: 28px; }
+    .nav-center a {
+      color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; transition: color .2s;
+    }
+    .nav-center a:hover { color: var(--accent); }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 20px; background: var(--emerald); color: #fff;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; font-style: italic;
+      letter-spacing: .07em; text-transform: uppercase; text-decoration: none;
+      clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+      transition: transform .18s, filter .18s;
+    }
+    .nav-cta:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+    /* ============================================================
+       HERO: MULTI-PLANE PARALLAX DEPTH STAGE (HALDE / CHAMPION / SONDER)
+       Layer 0: Sky/Skyline -> Layer 1: Atmosphere Tint ->
+       Layer 2: Giant Headline BEHIND -> Layer 3: Transparent Guns & Drones ->
+       Layer 4: Foreground Grid Ridge + Bottom Telemetry Bar
+    ============================================================ */
+    .parallax-hero {
+      position: relative;
+      height: 155vh;
+      background: #050811;
+    }
+    .hero-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Layer 0: Far Skyline Plane */
+    .plane-sky {
+      position: absolute; inset: -6%;
+      background: url('assets/skyline.jpg') center/cover no-repeat;
+      filter: brightness(0.42) saturate(1.15);
+      transform-origin: center;
+      will-change: transform, filter;
+      z-index: 1;
+    }
+    /* Layer 1: Scroll-reactive Sky Relight Gradient Overlay */
+    .plane-relight {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 42%, var(--accent-glow), rgba(7,11,20,0.88) 70%);
+      mix-blend-mode: screen;
+      transition: background 0.5s ease;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .plane-vignette {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(7,11,20,0.68) 0%, rgba(7,11,20,0.12) 45%, rgba(7,11,20,0.92) 96%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Layer 2: Giant Typography BEHIND the Weapon & Drones */
+    .plane-title-behind {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+      padding: 0 16px;
+    }
+    .hero-eyebrow {
+      font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 8px; font-weight: 700;
+    }
+    .giant-word {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(84px, 19vw, 240px);
+      font-weight: 800;
+      font-style: italic;
+      line-height: 0.84;
+      letter-spacing: -0.02em;
+      color: rgba(244, 248, 255, 0.92);
+      text-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+      user-select: none;
+    }
+    .giant-sub {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(24px, 3.8vw, 48px);
+      color: rgba(255, 255, 255, 0.82);
+      margin-top: 8px;
+    }
+
+    /* Layer 3: Foreground Transparent Subjects (IN FRONT of text!) */
+    .plane-subjects {
+      position: absolute; inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .subject-rifle {
+      width: min(760px, 84vw);
+      max-height: 44vh;
+      object-fit: contain;
+      filter: drop-shadow(0 30px 45px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 26px var(--accent-glow));
+      will-change: transform, filter;
+      transform: translateY(8vh);
+    }
+    .subject-drone-left {
+      position: absolute;
+      left: clamp(4%, 9vw, 13%);
+      top: 22%;
+      width: clamp(130px, 17vw, 220px);
+      filter: drop-shadow(0 18px 30px rgba(0,0,0,0.78));
+      will-change: transform;
+    }
+    .subject-drone-right {
+      position: absolute;
+      right: clamp(4%, 8vw, 12%);
+      top: 18%;
+      width: clamp(160px, 21vw, 270px);
+      filter: drop-shadow(0 22px 34px rgba(255,42,109,0.34));
+      will-change: transform;
+    }
+
+    /* Layer 4: Fast Foreground Ridge & Action Bar */
+    .plane-foreground-bar {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      z-index: 8;
+      padding: 24px clamp(20px, 4vw, 56px);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;
+      border-top: 1px solid var(--hairline);
+      background: linear-gradient(180deg, rgba(7,11,20,0.18), rgba(7,11,20,0.92));
+      backdrop-filter: blur(8px);
+    }
+    .hero-meta-stats { display: flex; gap: 32px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .hero-meta-stats div b { display: block; color: var(--ink); font-family: 'Barlow Condensed', sans-serif; font-size: 20px; letter-spacing: .04em; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 28px; background: var(--emerald); color: #fff;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 800; font-style: italic;
+      letter-spacing: .06em; text-transform: uppercase; text-decoration: none; border: none; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+      box-shadow: 0 10px 30px rgba(30, 185, 99, 0.35);
+      transition: transform .18s, filter .18s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 22px; background: rgba(255,255,255,0.05); color: var(--ink);
+      border: 1px solid var(--hairline); font-family: 'Barlow Condensed', sans-serif;
+      font-size: 17px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      text-decoration: none; cursor: pointer; transition: border-color .2s, background .2s;
+    }
+    .btn-outline:hover { border-color: var(--accent); background: rgba(63,224,208,0.08); }
+
+    /* ============================================================
+       SECTION 2: LIVE SKIN / LAYER STUDIO (KUMO + SONDER STYLE)
+       "One Master Blaster, Instant Colorway Relight"
+    ============================================================ */
+    .section {
+      padding: 96px clamp(20px, 4vw, 56px);
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+    .rule-top { border-top: 1px solid var(--hairline); }
+    .eyebrow {
+      font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--accent); font-weight: 700; margin-bottom: 10px;
+    }
+    .sec-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(40px, 5.5vw, 68px);
+      font-weight: 800; font-style: italic; line-height: 0.96;
       text-transform: uppercase;
     }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .sec-lead { color: var(--muted); font-size: 16px; max-width: 560px; margin-top: 12px; }
 
-    /* Nav */
-    header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(7, 12, 24, 0.86);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+    .studio-grid {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: stretch;
     }
-    .nav {
+    .studio-stage {
+      position: relative;
+      min-height: 410px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px;
+    }
+    .studio-backdrop-text {
+      position: absolute;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(72px, 11vw, 150px);
+      font-weight: 800; font-style: italic;
+      color: rgba(255,255,255,0.045);
+      user-select: none;
+      letter-spacing: 0.04em;
+      transition: transform .4s ease;
+    }
+    .studio-aura {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 52%, var(--accent-glow), transparent 64%);
+      transition: background .4s ease;
+    }
+    .studio-gun {
+      position: relative; z-index: 3;
+      max-width: 88%; max-height: 250px;
+      object-fit: contain;
+      filter: drop-shadow(0 22px 32px rgba(0,0,0,0.8));
+      transition: filter .4s ease, transform .35s ease;
+    }
+    .studio-stage:hover .studio-gun { transform: scale(1.04) rotate(-1.5deg); }
+
+    .studio-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: 28px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .swatch-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 18px 0; }
+    .swatch-btn {
       display: flex; align-items: center; justify-content: space-between;
-      height: 70px;
+      padding: 12px 14px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--hairline); color: var(--ink); cursor: pointer;
+      font-size: 13px; font-weight: 600; text-align: left;
+      transition: border-color .2s, background .2s;
     }
-    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); }
-    .brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 18px rgba(63,224,208,0.35); }
-    .brand span { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800; font-style: italic; }
-    .brand small { color: var(--cyan); font-size: 12px; font-weight: 700; margin-left: 6px; padding: 2px 7px; background: rgba(63,224,208,0.12); border: 1px solid var(--border); }
-    .nav-links { display: flex; align-items: center; gap: 26px; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; transition: color .2s; }
-    .nav-links a:hover { color: var(--cyan); }
+    .swatch-btn.active, .swatch-btn:hover { border-color: var(--accent); background: rgba(255,255,255,0.07); }
+    .swatch-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5); }
 
-    /* Chamfer buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      padding: 13px 26px; font-family: 'Barlow Condensed', sans-serif;
-      font-size: 18px; font-weight: 800; font-style: italic; text-decoration: none;
-      letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer; border: none;
-      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-      transition: transform .18s ease, filter .18s ease;
+    /* ============================================================
+       SECTION 3: FOUR DETAILS UP CLOSE (MESA ONE / AGENTIC ARENA)
+    ============================================================ */
+    .details-grid {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: center;
     }
-    .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
-    .btn-emerald { background: linear-gradient(135deg, #25D372, #15994E); color: #fff; box-shadow: 0 8px 26px rgba(30,185,99,0.34); }
-    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 9px 18px; font-size: 15px; }
+    .details-visual {
+      position: relative;
+      height: 390px;
+      background: radial-gradient(circle at 50% 50%, rgba(63,224,208,0.12), var(--surface) 72%);
+      border: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .details-visual img {
+      max-width: 78%; max-height: 270px; object-fit: contain;
+      filter: drop-shadow(0 24px 36px rgba(0,0,0,0.85));
+      transition: transform .45s cubic-bezier(.2,.8,.2,1);
+    }
+    .detail-list { display: grid; gap: 0; border-top: 1px solid var(--hairline); }
+    .detail-item {
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: background .2s, padding-left .2s;
+    }
+    .detail-item.active, .detail-item:hover { background: rgba(255,255,255,0.04); padding-left: 26px; }
+    .detail-item h3 {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .detail-item h3 span { color: var(--accent); font-size: 14px; }
+    .detail-item p { font-size: 13.5px; color: var(--muted); margin-top: 5px; }
 
-    /* Hero */
-    .hero {
-      position: relative; padding: 72px 0 64px; overflow: hidden;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+    /* ============================================================
+       SECTION 4: EVERY WEAPON / EVERY ANGLE GALLERY + HOVER POPS (KUMO / ARENA)
+    ============================================================ */
+    .arsenal-grid {
+      margin-top: 38px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
     }
-    .hero::before {
-      content: ""; position: absolute; right: 12%; top: -15%; width: 220px; height: 140%;
-      background: linear-gradient(180deg, rgba(45,104,240,0.22), rgba(63,224,208,0.04));
-      transform: skewX(-24deg); pointer-events: none;
+    .gun-tile {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: 22px 18px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .25s, border-color .25s;
     }
-    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 44px; align-items: center; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--cyan); background: rgba(63,224,208,0.10); border-left: 3px solid var(--emerald);
-      margin-bottom: 18px;
+    .gun-tile:hover { transform: translateY(-6px); border-color: var(--accent); }
+    .gun-tile img {
+      width: 100%; height: 118px; object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(0,0,0,0.75));
+      transition: transform .3s ease;
     }
-    .hero h1 { font-size: clamp(46px, 6vw, 72px); line-height: 0.96; font-weight: 800; font-style: italic; margin-bottom: 18px; }
-    .hero h1 span { color: var(--cyan); }
-    .hero p { color: var(--muted); font-size: 17px; max-width: 560px; margin-bottom: 28px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
-    .hero-specs { display: flex; flex-wrap: wrap; gap: 24px; color: var(--muted); font-size: 13px; }
-    .hero-specs b { color: var(--text); }
+    .gun-tile:hover img { transform: scale(1.08) translateY(-4px); }
+    .gun-pop-tag {
+      position: absolute; top: 12px; right: 12px;
+      padding: 3px 8px; font-size: 10px; font-weight: 700; letter-spacing: .08em;
+      background: rgba(63,224,208,0.16); color: var(--accent); border: 1px solid rgba(63,224,208,0.35);
+      opacity: 0; transform: translateY(-6px); transition: opacity .22s, transform .22s;
+    }
+    .gun-tile:hover .gun-pop-tag { opacity: 1; transform: translateY(0); }
+    .gun-tile h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-style: italic; margin-top: 12px; }
+    .gun-tile .meta { font-size: 12px; color: var(--muted); }
 
-    .hero-visual {
-      position: relative; background: linear-gradient(160deg, rgba(16,26,48,0.92), rgba(8,14,28,0.95));
-      border: 1px solid var(--border); padding: 28px;
-      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
-      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    /* ============================================================
+       SECTION 5: SYSTEM REQUIREMENTS (MINIMALIST SPECS GRID)
+    ============================================================ */
+    .specs-grid {
+      margin-top: 38px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
     }
-    .hero-visual::after {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--cobalt));
+    .spec-col {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      padding: 28px;
     }
-    .hero-stage {
-      position: relative; height: 310px; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle, rgba(30,185,99,0.22), transparent 64%);
-    }
-    .hero-stage img.gun { max-width: 92%; max-height: 230px; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.7)); animation: hoverFloat 4s ease-in-out infinite; }
-    .hero-stage img.drone { position: absolute; top: 10px; right: 8px; width: 104px; filter: drop-shadow(0 8px 18px rgba(255,42,109,0.4)); animation: hoverFloat 3.1s ease-in-out infinite reverse; }
-    @keyframes hoverFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-9px); } }
-    .hud-chip-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: var(--muted); }
-    .hud-chip-row strong { color: var(--gold); font-family: 'Barlow Condensed', sans-serif; font-size: 16px; }
+    .spec-col.featured { border-color: var(--accent); }
+    .spec-col h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-style: italic; margin: 8px 0 14px; }
+    .spec-rows { list-style: none; display: grid; gap: 11px; font-size: 13.5px; color: var(--muted); }
+    .spec-rows li { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .spec-rows li b { color: var(--ink); font-weight: 600; text-align: right; }
 
-    /* Section */
-    section { padding: 72px 0; }
-    .sec-head { margin-bottom: 36px; }
-    .sec-head .kicker { color: var(--cyan); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-    .sec-head h2 { font-size: 40px; font-style: italic; margin-top: 4px; }
+    /* Lightbox Modal for Gallery Click */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(5,8,17,0.92); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-box {
+      max-width: 720px; width: 100%; background: var(--surface-2);
+      border: 1px solid var(--accent); padding: 32px; text-align: center;
+    }
+    .lightbox-box img { max-width: 100%; max-height: 280px; object-fit: contain; margin-bottom: 18px; }
 
-    /* Cards Grid */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-    .card {
-      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08);
-      padding: 24px; transition: border-color .2s, transform .2s;
-      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
-    }
-    .card:hover { border-color: var(--cyan); transform: translateY(-3px); }
-    .card .tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--emerald); margin-bottom: 8px; letter-spacing: 0.08em; }
-    .card h3 { font-size: 24px; margin-bottom: 8px; }
-    .card p { font-size: 14px; color: var(--muted); }
-
-    /* Armory showcase */
-    .weapon-card {
-      background: linear-gradient(180deg, #13213D, #0C1527);
-      border: 1px solid rgba(63,224,208,0.18); padding: 18px; text-align: center;
-      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
-    }
-    .weapon-card img { width: 100%; height: 110px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.6)); }
-    .weapon-card h4 { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-style: italic; }
-    .weapon-card .role { font-size: 12px; color: var(--cyan); margin-bottom: 8px; }
-    .stat-line { height: 5px; background: rgba(255,255,255,0.08); margin: 8px 0 4px; overflow: hidden; }
-    .stat-line i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); }
-
-    /* Steps */
-    .install-box {
-      background: linear-gradient(135deg, rgba(16,26,48,0.95), rgba(10,16,32,0.98));
-      border: 1px solid var(--border); padding: 34px;
-      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; align-items: center;
-      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-    }
-    .step-list { list-style: none; display: grid; gap: 14px; margin-top: 16px; }
-    .step-list li { display: flex; gap: 14px; align-items: flex-start; font-size: 15px; color: var(--muted); }
-    .step-num {
-      flex-shrink: 0; width: 28px; height: 28px; display: grid; place-items: center;
-      background: rgba(63,224,208,0.16); color: var(--cyan); font-weight: 800; font-size: 13px;
-      border: 1px solid var(--border);
-    }
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .65s ease, transform .65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
 
     footer {
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding: 32px 0; color: var(--muted); font-size: 13px;
+      border-top: 1px solid var(--hairline);
+      padding: 36px clamp(20px, 4vw, 56px);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+      color: var(--muted); font-size: 13px;
     }
-    .foot-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; align-items: center; }
-    footer a { color: var(--cyan); text-decoration: none; }
+    footer a { color: var(--accent); text-decoration: none; }
 
-    @media (max-width: 900px) {
-      .hero-grid, .grid-3, .grid-4, .install-box { grid-template-columns: 1fr; }
-      .nav-links a:not(.btn) { display: none; }
+    @media (max-width: 920px) {
+      .nav-center { display: none; }
+      .studio-grid, .details-grid, .specs-grid { grid-template-columns: 1fr; }
+      .arsenal-grid { grid-template-columns: repeat(2, 1fr); }
+      .parallax-hero { height: 125vh; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="container nav">
-    <a class="brand" href="#">
-      <img src="assets/logo.png" alt="NeonTag AR Logo" />
-      <span>NEONTAG AR <small>v1.1.0</small></span>
-    </a>
-    <nav class="nav-links">
-      <a href="#features">Features</a>
-      <a href="#arsenal">Arsenal</a>
-      <a href="#modes">Modes</a>
-      <a href="#requirements">Requirements</a>
-      <a href="#download" class="btn btn-emerald btn-sm">Download APK</a>
-    </nav>
-  </div>
+<header class="topbar">
+  <a class="brand" href="#">
+    <img src="assets/logo.png" alt="NeonTag AR" />
+    <span class="brand-name">NEONTAG AR</span>
+  </a>
+  <nav class="nav-center">
+    <a href="#studio">Skin Studio</a>
+    <a href="#details">4 Details</a>
+    <a href="#arsenal">Arsenal</a>
+    <a href="#requirements">Requirements</a>
+  </nav>
+  <a class="nav-cta" href="https://github.com/Sriram2010-Coder/neontag-ar/releases/latest/download/neontag-ar-v1.1.0-release.apk">
+    Download v1.1.0
+  </a>
 </header>
 
-<main>
-  <section class="hero">
-    <div class="container hero-grid">
+<!-- =========================================================================
+     MULTI-PLANE PARALLAX DEPTH HERO (HALDE / CHAMPION / SONDER ARCHITECTURE)
+========================================================================== -->
+<section class="parallax-hero" id="heroStage">
+  <div class="hero-sticky">
+    <div class="plane-sky" id="planeSky"></div>
+    <div class="plane-relight" id="planeRelight"></div>
+    <div class="plane-vignette"></div>
+
+    <!-- Typography sits BEHIND foreground weapon & drones -->
+    <div class="plane-title-behind" id="planeTitle">
+      <div class="hero-eyebrow">NON-ARCORE REALITY • ANDROID 10+</div>
+      <div class="giant-word">NEONTAG</div>
+      <div class="giant-sub">Any street. Every phone. Real-life laser combat.</div>
+    </div>
+
+    <!-- Transparent Foreground PNGs sit IN FRONT of giant text -->
+    <div class="plane-subjects">
+      <img id="heroDroneLeft" class="subject-drone-left" src="assets/drone.png" alt="Tactical Drone" />
+      <img id="heroDroneRight" class="subject-drone-right" src="assets/boss_drone.png" alt="Warden Boss Drone" />
+      <img id="heroRifle" class="subject-rifle" src="assets/ak47.png" alt="AK-47 NeonTag Blaster" />
+    </div>
+
+    <div class="plane-foreground-bar">
+      <div class="hero-meta-stats">
+        <div><b>OPENGL ES 3D</b>Hands, Iron Sights &amp; Optics</div>
+        <div><b>0.82× 1:1 GYRO</b>Drift-Free Precision Aim</div>
+        <div><b>2× HEADSHOTS</b>On-Device ML Kit Pose</div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn-primary" href="https://github.com/Sriram2010-Coder/neontag-ar/releases/latest/download/neontag-ar-v1.1.0-release.apk">
+          Download Signed APK (49 MB)
+        </a>
+        <a class="btn-outline" href="https://github.com/Sriram2010-Coder/neontag-ar/releases" target="_blank" rel="noopener">
+          All Versions
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     INTERACTIVE SKIN & ATMOSPHERE RECOLOR STUDIO (SONDER / KUMO STYLE)
+========================================================================== -->
+<section class="section rule-top reveal" id="studio">
+  <div class="eyebrow">ONE MASTER WEAPON • LIVE SKIN SWITCHER</div>
+  <h2 class="sec-title">RELIGHT YOUR <span class="serif-accent" style="color:var(--accent);">LOADOUT</span></h2>
+  <p class="sec-lead">Click any finish below to relight the transparent gun cutout and match your squad’s laser color in real time.</p>
+
+  <div class="studio-grid">
+    <div class="studio-stage" id="studioStage">
+      <div class="studio-backdrop-text" id="studioWord">NEON CYAN</div>
+      <div class="studio-aura" id="studioAura"></div>
+      <img class="studio-gun" id="studioGun" src="assets/m4a1.png" alt="M4A1 Finish Preview" />
+    </div>
+    <div class="studio-panel">
       <div>
-        <div class="pill">ZERO ARCORE REQUIRED • ANDROID 10+ (ARM64)</div>
-        <h1>TURN ANY STREET INTO A <span>LASER ARENA</span></h1>
-        <p>
-          Play real-life AR tactical laser tag on any Android phone — indoors or outdoors. Powered by OpenGL ES 3D viewmodels,
-          drift-free 1:1 gyroscope aiming, on-device ML Kit pose hitboxes, and live Firebase cloud multiplayer.
-        </p>
-        <div class="cta-row">
-          <a href="https://github.com/Sriram2010-Coder/neontag-ar/releases/latest/download/neontag-ar-v1.1.0-release.apk" class="btn btn-emerald">
-            DOWNLOAD v1.1.0 (49 MB)
-          </a>
-          <a href="https://github.com/Sriram2010-Coder/neontag-ar/releases" target="_blank" rel="noopener" class="btn btn-ghost">
-            ALL RELEASES
-          </a>
-        </div>
-        <div class="hero-specs">
-          <span><b>Engine:</b> CameraX + OpenGL ES 3D</span>
-          <span><b>AI Hitboxes:</b> ML Kit Pose (2× Headshots)</span>
-          <span><b>Updates:</b> Automatic In-App</span>
+        <div class="eyebrow" style="margin-bottom:4px;">SELECT WEAPON FINISH</div>
+        <div class="swatch-grid" id="swatchGrid">
+          <button class="swatch-btn active" data-name="NEON CYAN" data-hex="#3FE0D0" data-hue="0deg" data-perk="+0% Base • Factory Spec">
+            <span>Factory Spec (Cyan)</span><span class="swatch-dot" style="background:#3FE0D0"></span>
+          </button>
+          <button class="swatch-btn" data-name="EMERALD" data-hex="#1EB963" data-hue="-35deg" data-perk="+4% Damage • Rare Finish">
+            <span>Emerald Grid</span><span class="swatch-dot" style="background:#1EB963"></span>
+          </button>
+          <button class="swatch-btn" data-name="SOLAR" data-hex="#FF9100" data-hue="160deg" data-perk="+5% Damage • Rare Finish">
+            <span>Solar Flare</span><span class="swatch-dot" style="background:#FF9100"></span>
+          </button>
+          <button class="swatch-btn" data-name="CRIMSON" data-hex="#FF2A6D" data-hue="185deg" data-perk="+10% Damage • Epic Finish">
+            <span>Crimson Apex</span><span class="swatch-dot" style="background:#FF2A6D"></span>
+          </button>
+          <button class="swatch-btn" data-name="SOVEREIGN" data-hex="#FFD166" data-hue="210deg" data-perk="+15% Damage • Legendary">
+            <span>Gold Sovereign</span><span class="swatch-dot" style="background:#FFD166"></span>
+          </button>
         </div>
       </div>
-
-      <div class="hero-visual">
-        <div class="hero-stage">
-          <img class="gun" src="assets/ak47.png" alt="AK-47 Tactical Blaster" />
-          <img class="drone" src="assets/drone.png" alt="AR Combat Drone" />
-        </div>
-        <div class="hud-chip-row">
-          <span>3D GLOVED HANDS &amp; ADS SIGHTS</span>
-          <strong>HOLD TO FIRE • 60 FPS</strong>
-        </div>
+      <div style="font-size:13px; color:var(--muted); border-top:1px solid var(--hairline); padding-top:14px;">
+        Active Perk: <b id="studioPerk" style="color:var(--ink);">+0% Base • Factory Spec</b>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="features">
-    <div class="container">
-      <div class="sec-head">
-        <div class="kicker">BUILT FOR REAL-WORLD STREET PLAY</div>
-        <h2>ENGINEERED TO FIX EVERY PAIN POINT</h2>
+<!-- =========================================================================
+     FOUR DETAILS UP CLOSE (MESA ONE / AGENTIC ARENA HOTSPOT STAGE)
+========================================================================== -->
+<section class="section rule-top reveal" id="details">
+  <div class="eyebrow">CLOSER LOOK • EVERY MECHANIC UP CLOSE</div>
+  <h2 class="sec-title">FOUR DETAILS UP CLOSE</h2>
+
+  <div class="details-grid">
+    <div class="details-visual">
+      <img id="detailImg" src="assets/deagle.png" alt="NeonTag Hardware Detail" />
+    </div>
+    <div class="detail-list" id="detailList">
+      <div class="detail-item active" data-img="assets/deagle.png" data-scale="scale(1.06) rotate(-4deg)">
+        <h3><span>01</span> 3D OpenGL Tactical Hands &amp; Iron Sights</h3>
+        <p>Articulated armored gloves with brushed titanium knuckle plates grip every gun straight down the barrel, with slide blowback and 3-dot tritium ADS alignment.</p>
       </div>
-      <div class="grid-3">
-        <div class="card">
-          <span class="tag">01 • UNIVERSAL AR</span>
-          <h3>ZERO ARCORE LOCKOUT</h3>
-          <p>Runs smoothly on non-ARCore phones using sharp 1080p CameraX feeds + low-lag `TYPE_GAME_ROTATION_VECTOR` with custom Hip/ADS sensitivity.</p>
-        </div>
-        <div class="card">
-          <span class="tag">02 • SMART HITZONES</span>
-          <h3>2× HEADSHOTS &amp; COLOR FILTER</h3>
-          <p>On-device ML Kit Pose separates Head (2×), Torso (1×), and Limbs (0.75×), while the Team Shirt Color Filter prevents false hits on bystanders.</p>
-        </div>
-        <div class="card">
-          <span class="tag">03 • TRUE 3D FPS</span>
-          <h3>OPENGL 3D HANDS &amp; SIGHTS</h3>
-          <p>Transparent OpenGL ES 3D tactical gloves &amp; weapons with slide blowback, 3-dot iron sights, holographic red-dot optics, and 2.5× AWP scope.</p>
-        </div>
+      <div class="detail-item" data-img="assets/mp5.png" data-scale="scale(1.12) rotate(3deg)">
+        <h3><span>02</span> Seamless Drag-Aim While Holding FIRE</h3>
+        <p>Press and hold FIRE to shoot full-auto at your gun's real RPM while dragging your thumb smoothly to track sprinting players — zero tap fatigue.</p>
+      </div>
+      <div class="detail-item" data-img="assets/drone.png" data-scale="scale(1.15) translateY(-6px)">
+        <h3><span>03</span> Drift-Free 1:1 Gyro + Hip/ADS Sliders</h3>
+        <p>Tuned TYPE_GAME_ROTATION_VECTOR (0.82f response) eliminates shaky accel drift, adds custom Hip &amp; ADS sensitivity sliders, plus a one-tap ⌖ CENTER reset.</p>
+      </div>
+      <div class="detail-item" data-img="assets/boss_drone.png" data-scale="scale(1.08) rotate(2deg)">
+        <h3><span>04</span> ML Kit 2× Headshots &amp; Bystander Filter</h3>
+        <p>Pose segmentation awards 2× Headshots, 1× Torso, and 0.75× Limb hits while HSV Team Shirt Color Filtering blocks false hits on bystanders or cover.</p>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="arsenal" style="padding-top: 20px;">
-    <div class="container">
-      <div class="sec-head">
-        <div class="kicker">8 UNLOCKABLE REAL-SPEC WEAPONS</div>
-        <h2>PERSONALIZE YOUR LOADOUT</h2>
-      </div>
-      <div class="grid-4">
-        <div class="weapon-card">
-          <img src="assets/ak47.png" alt="AK-47" />
-          <h4>AK-47</h4>
-          <div class="role">Heavy Assault Rifle • Free</div>
-          <div class="stat-line"><i style="width: 82%;"></i></div>
-        </div>
-        <div class="weapon-card">
-          <img src="assets/m4a1.png" alt="M4A1" />
-          <h4>M4A1 CARBINE</h4>
-          <div class="role">Precision Rifle • Free</div>
-          <div class="stat-line"><i style="width: 78%;"></i></div>
-        </div>
-        <div class="weapon-card">
-          <img src="assets/mp5.png" alt="MP5" />
-          <h4>MP5 TACTICAL</h4>
-          <div class="role">Rapid SMG • Free</div>
-          <div class="stat-line"><i style="width: 72%;"></i></div>
-        </div>
-        <div class="weapon-card">
-          <img src="assets/deagle.png" alt="DEAGLE .50" />
-          <h4>DEAGLE .50</h4>
-          <div class="role">Tritium Iron-Sight Pistol • Free</div>
-          <div class="stat-line"><i style="width: 88%;"></i></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<!-- =========================================================================
+     EVERY WEAPON / EVERY ANGLE INTERACTIVE GALLERY
+========================================================================== -->
+<section class="section rule-top reveal" id="arsenal">
+  <div class="eyebrow">8 WEAPONS • TAP ANY MODEL TO INSPECT</div>
+  <h2 class="sec-title">THE ARSENAL</h2>
 
-  <section id="modes" style="padding-top: 20px;">
-    <div class="container">
-      <div class="sec-head">
-        <div class="kicker">SOLO, PRACTICE &amp; SQUAD BATTLES</div>
-        <h2>THREE WAYS TO TAG</h2>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <span class="tag">SOLO ARENA</span>
-          <h3>ESCALATING DRONE WAVES</h3>
-          <p>Fight 360° hovering drones &amp; massive Warden bosses every 5 waves. Coins, XP, and 4-rarity Loot Crates save the instant you score.</p>
-        </div>
-        <div class="card">
-          <span class="tag">PRACTICE RANGE</span>
-          <h3>LIVE HITBOX CALIBRATION</h3>
-          <p>Test your Team Shirt Color Filter and inspect live cyan Head &amp; crimson Torso hitboxes on real people before entering PvP.</p>
-        </div>
-        <div class="card">
-          <span class="tag">CLOUD PVP (2–6 PLAYERS)</span>
-          <h3>4-LETTER PRIVATE ROOMS</h3>
-          <p>Host Free-for-All or 3v3 Team Elimination with optional Even Footing, real-time Flash Bangs, First Blood kill feed, and Google Cloud Sync.</p>
-        </div>
-      </div>
+  <div class="arsenal-grid">
+    <div class="gun-tile" onclick="openInspect('AK-47', 'assets/ak47.png', 'Heavy Assault Rifle • Free Starter • 36 DMG • 30 Mag')">
+      <span class="gun-pop-tag">STARTER • FREE</span>
+      <img src="assets/ak47.png" alt="AK-47" />
+      <h4>AK-47</h4>
+      <div class="meta">High-Impact Wood/Steel Rifle</div>
     </div>
-  </section>
+    <div class="gun-tile" onclick="openInspect('M4A1 CARBINE', 'assets/m4a1.png', 'Balanced Carbine • Free Starter • 28 DMG • 30 Mag')">
+      <span class="gun-pop-tag">STARTER • FREE</span>
+      <img src="assets/m4a1.png" alt="M4A1" />
+      <h4>M4A1</h4>
+      <div class="meta">Fast-Cooling Reflex Carbine</div>
+    </div>
+    <div class="gun-tile" onclick="openInspect('MP5 TACTICAL', 'assets/mp5.png', 'High-RPM SMG • Free Starter • 20 DMG • 32 Mag')">
+      <span class="gun-pop-tag">STARTER • FREE</span>
+      <img src="assets/mp5.png" alt="MP5" />
+      <h4>MP5</h4>
+      <div class="meta">Close-Quarters Street SMG</div>
+    </div>
+    <div class="gun-tile" onclick="openInspect('DEAGLE .50', 'assets/deagle.png', 'Precision Sidearm • Free Starter • 42 DMG • 3-Dot Iron Sight')">
+      <span class="gun-pop-tag">STARTER • FREE</span>
+      <img src="assets/deagle.png" alt="Deagle .50" />
+      <h4>DEAGLE .50</h4>
+      <div class="meta">Iconic Copper-Hammer Pistol</div>
+    </div>
+  </div>
+</section>
 
-  <section id="requirements" style="padding-top: 20px;">
-    <div class="container">
-      <div class="sec-head">
-        <div class="kicker">HARDWARE &amp; SOFTWARE COMPATIBILITY</div>
-        <h2>SYSTEM REQUIREMENTS</h2>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <span class="tag">MINIMUM SPECS (LITE MODE)</span>
-          <h3>RUNS ON ALMOST ANY PHONE</h3>
-          <ul class="step-list" style="margin-top: 12px;">
-            <li><span class="step-num">✓</span><span><b>OS:</b> Android 10.0 (API 29) or higher</span></li>
-            <li><span class="step-num">✓</span><span><b>CPU / ABI:</b> 64-bit ARM (`arm64-v8a`)</span></li>
-            <li><span class="step-num">✓</span><span><b>RAM:</b> 3 GB+ (enable <b>Lite Mode</b> in Settings for cooler 720p play)</span></li>
-            <li><span class="step-num">✓</span><span><b>ARCore:</b> <b>NOT Required</b> — runs via CameraX + ML Kit</span></li>
-            <li><span class="step-num">✓</span><span><b>Storage:</b> ~120 MB free space (49 MB APK download)</span></li>
-          </ul>
-        </div>
-        <div class="card" style="border-color: rgba(63,224,208,0.38);">
-          <span class="tag">RECOMMENDED (60 FPS HD)</span>
-          <h3>COMPETITIVE AR SETUP</h3>
-          <ul class="step-list" style="margin-top: 12px;">
-            <li><span class="step-num">★</span><span><b>OS:</b> Android 12 – 15</span></li>
-            <li><span class="step-num">★</span><span><b>RAM:</b> 6 GB+ for smooth 1080p CameraX + OpenGL ES 3D</span></li>
-            <li><span class="step-num">★</span><span><b>Sensors:</b> Hardware Gyroscope (<code>GAME_ROTATION_VECTOR</code>)</span></li>
-            <li><span class="step-num">★</span><span><b>Camera:</b> Rear Auto-Focus Camera + LED Torch for dim rooms</span></li>
-            <li><span class="step-num">★</span><span><b>Network:</b> 4G / 5G or Wi-Fi (required for Cloud Sync &amp; 3v3 PvP)</span></li>
-          </ul>
-        </div>
-        <div class="card">
-          <span class="tag">PERMISSIONS &amp; PRIVACY</span>
-          <h3>WHAT NEONTAG AR USES</h3>
-          <ul class="step-list" style="margin-top: 12px;">
-            <li><span class="step-num">i</span><span><b>Camera:</b> Live AR HUD &amp; on-device ML Kit pose check (never uploaded)</span></li>
-            <li><span class="step-num">i</span><span><b>Internet:</b> Firebase Google/Email Sign-In, Cloud Saves, PvP &amp; Updates</span></li>
-            <li><span class="step-num">i</span><span><b>Vibration:</b> Crisp tactile shot &amp; hit feedback (toggleable)</span></li>
-            <li><span class="step-num">i</span><span><b>App Updates:</b> In-app installer permission for seamless GitHub updates</span></li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
+<!-- =========================================================================
+     SYSTEM REQUIREMENTS
+========================================================================== -->
+<section class="section rule-top reveal" id="requirements">
+  <div class="eyebrow">HARDWARE &amp; PERMISSIONS</div>
+  <h2 class="sec-title">SYSTEM REQUIREMENTS</h2>
 
-  <section id="download" style="padding-top: 20px;">
-    <div class="container install-box">
-      <div>
-        <div class="pill">RELEASE APK • BUILT WITH PERMANENT RELEASE KEY</div>
-        <h2 class="tac" style="font-size: 38px; font-style: italic; margin-bottom: 10px;">INSTALL NEONTAG AR v1.1.0</h2>
-        <ol class="step-list">
-          <li><span class="step-num">1</span><span>Tap <b>Download APK (49 MB)</b> to get the signed `v1.1.0` Release APK directly from GitHub.</span></li>
-          <li><span class="step-num">2</span><span>Open the downloaded `.apk` and allow installs from your browser once (no root required).</span></li>
-          <li><span class="step-num">3</span><span>Sign in with <b>Google</b> or <b>Email</b> inside Settings — future updates download and install automatically inside the app!</span></li>
-        </ol>
-      </div>
-      <div style="text-align: center;">
-        <img src="assets/logo.png" alt="NeonTag AR" style="width: 112px; height: 112px; border-radius: 22px; margin-bottom: 18px; box-shadow: 0 0 36px rgba(63,224,208,0.4);" />
-        <div>
-          <a href="https://github.com/Sriram2010-Coder/neontag-ar/releases/latest/download/neontag-ar-v1.1.0-release.apk" class="btn btn-emerald" style="width: 100%; margin-bottom: 10px;">
-            DOWNLOAD v1.1.0 APK
-          </a>
-          <a href="https://github.com/Sriram2010-Coder/neontag-ar" target="_blank" rel="noopener" class="btn btn-ghost" style="width: 100%;">
-            VIEW SOURCE ON GITHUB
-          </a>
-        </div>
-      </div>
+  <div class="specs-grid">
+    <div class="spec-col">
+      <div class="eyebrow">MINIMUM (LITE MODE 720P)</div>
+      <h3>EVERYDAY PHONES</h3>
+      <ul class="spec-rows">
+        <li><span>Android Version</span><b>Android 10 (API 29)+</b></li>
+        <li><span>Architecture</span><b>64-bit arm64-v8a</b></li>
+        <li><span>Memory (RAM)</span><b>3 GB+ (Lite Mode)</b></li>
+        <li><span>ARCore Required</span><b>No — 100% Free</b></li>
+        <li><span>Storage Space</span><b>~120 MB Free</b></li>
+      </ul>
     </div>
-  </section>
-</main>
+    <div class="spec-col featured">
+      <div class="eyebrow">RECOMMENDED (60 FPS 1080P HD)</div>
+      <h3>COMPETITIVE AR</h3>
+      <ul class="spec-rows">
+        <li><span>Android Version</span><b>Android 12 – 15</b></li>
+        <li><span>Memory (RAM)</span><b>6 GB+ Recommended</b></li>
+        <li><span>Motion Sensor</span><b>Hardware Gyroscope</b></li>
+        <li><span>Camera</span><b>1080p Auto-Focus + Torch</b></li>
+        <li><span>Connectivity</span><b>4G/5G or Wi-Fi (PvP)</b></li>
+      </ul>
+    </div>
+    <div class="spec-col">
+      <div class="eyebrow">PRIVACY &amp; UPDATES</div>
+      <h3>ON-DEVICE FIRST</h3>
+      <ul class="spec-rows">
+        <li><span>Camera Video</span><b>Processed Locally Only</b></li>
+        <li><span>Auth &amp; Cloud Sync</span><b>Google &amp; Email Sign-In</b></li>
+        <li><span>APK Updates</span><b>Native PackageInstaller</b></li>
+        <li><span>Signing Key</span><b>Permanent Release Key</b></li>
+        <li><span>Play Fee / Hardware</span><b>100% Free ($0)</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     GALLERY LIGHTBOX MODAL
+========================================================================== -->
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="lightbox-box">
+    <img id="lbImg" src="" alt="" />
+    <h3 class="display" id="lbTitle" style="font-size:36px; font-style:italic;"></h3>
+    <p id="lbDesc" style="color:var(--muted); margin: 8px 0 22px; font-size:15px;"></p>
+    <button class="btn-outline" onclick="document.getElementById('lightbox').classList.remove('open')">CLOSE INSPECTOR</button>
+  </div>
+</div>
 
 <footer>
-  <div class="container foot-row">
-    <div>© 2026 NeonTag AR • Open-Source AR Laser Tag for Android</div>
-    <div>
-      <a href="https://github.com/Sriram2010-Coder/neontag-ar/releases">GitHub Releases</a> ·
-      <a href="mailto:support@neontag.ar">support@neontag.ar</a>
-    </div>
+  <div><b>NEONTAG AR</b> v1.1.0 — Non-ARCore Android AR Laser Tag</div>
+  <div>
+    <a href="https://github.com/Sriram2010-Coder/neontag-ar">GitHub Source</a> ·
+    <a href="https://github.com/Sriram2010-Coder/neontag-ar/releases">Releases</a> ·
+    <a href="mailto:support@neontag.ar">support@neontag.ar</a>
   </div>
 </footer>
 
+<script>
+  // 1. ScrollCraft Multi-Plane Parallax + Sky Color Shift
+  const hero = document.getElementById('heroStage');
+  const sky = document.getElementById('planeSky');
+  const relight = document.getElementById('planeRelight');
+  const title = document.getElementById('planeTitle');
+  const rifle = document.getElementById('heroRifle');
+  const droneL = document.getElementById('heroDroneLeft');
+  const droneR = document.getElementById('heroDroneRight');
+
+  let currentP = 0, targetP = 0;
+  function updateParallax() {
+    const rect = hero.getBoundingClientRect();
+    const maxScroll = Math.max(1, hero.offsetHeight - window.innerHeight);
+    targetP = Math.min(1, Math.max(0, -rect.top / maxScroll));
+    currentP += (targetP - currentP) * 0.14;
+
+    // Layer 0 (Skyline scales subtly & shifts hue as you scroll!)
+    sky.style.transform = `scale(${1 + currentP * 0.12}) translateY(${currentP * -28}px)`;
+    sky.style.filter = `brightness(${0.42 + currentP * 0.18}) hue-rotate(${currentP * 48}deg) saturate(${1.15 + currentP * 0.35})`;
+
+    // Layer 2 (Giant text sinks slightly behind foreground gun)
+    title.style.transform = `translateY(${currentP * 54}px) scale(${1 - currentP * 0.08})`;
+    title.style.opacity = `${1 - currentP * 0.45}`;
+
+    // Layer 3 (Foreground subjects glide in opposite z-planes)
+    rifle.style.transform = `translateY(${8 - currentP * 14}vh) scale(${1 + currentP * 0.11})`;
+    droneL.style.transform = `translate(${currentP * -40}px, ${currentP * -55}px) rotate(${-4 + currentP * 8}deg)`;
+    droneR.style.transform = `translate(${currentP * 45}px, ${currentP * -75}px) rotate(${5 - currentP * 9}deg)`;
+
+    requestAnimationFrame(updateParallax);
+  }
+  requestAnimationFrame(updateParallax);
+
+  // 2. Interactive Skin Colorway Switcher (Kumo / Sonder style)
+  const studioGun = document.getElementById('studioGun');
+  const studioWord = document.getElementById('studioWord');
+  const studioAura = document.getElementById('studioAura');
+  const studioPerk = document.getElementById('studioPerk');
+  document.querySelectorAll('.swatch-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const hex = btn.dataset.hex;
+      studioWord.textContent = btn.dataset.name;
+      studioPerk.textContent = btn.dataset.perk;
+      studioAura.style.background = `radial-gradient(circle at 50% 52%, ${hex}55, transparent 66%)`;
+      studioGun.style.filter = `drop-shadow(0 22px 32px rgba(0,0,0,0.8)) hue-rotate(${btn.dataset.hue})`;
+    });
+  });
+
+  // 3. "Four Details Up Close" Interactive Stage
+  const detailImg = document.getElementById('detailImg');
+  document.querySelectorAll('.detail-item').forEach(item => {
+    const activate = () => {
+      document.querySelectorAll('.detail-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      detailImg.src = item.dataset.img;
+      detailImg.style.transform = item.dataset.scale;
+    };
+    item.addEventListener('mouseenter', activate);
+    item.addEventListener('click', activate);
+  });
+
+  // 4. Weapon Lightbox Inspector
+  function openInspect(title, img, desc) {
+    document.getElementById('lbTitle').textContent = title;
+    document.getElementById('lbImg').src = img;
+    document.getElementById('lbDesc').textContent = desc;
+    document.getElementById('lightbox').classList.add('open');
+  }
+
+  // 5. Scroll Reveal Observer
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
 </body>
 </html>
