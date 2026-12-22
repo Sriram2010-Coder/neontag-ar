@@ -58,4 +58,12 @@ class AppUpdateManagerTest {
         val noApkJson = """{"tag_name":"v1.2.0","assets":[{"name":"src.zip","browser_download_url":"https://x/y.zip"}]}"""
         assertNull(AppUpdateManager.parseReleaseJson(noApkJson))
     }
+
+    @Test
+    fun `update dialog width computation never throws on small or large screens`() {
+        for (w in listOf(480, 720, 1080, 1920, 2760)) {
+            val dialogW = com.neontag.ar.updater.UpdateDialogHelper.computeDialogWidthPx(w)
+            assertTrue(dialogW in 320..w)
+        }
+    }
 }

@@ -80,22 +80,29 @@ object UpdateDialogHelper {
             .show()
     }
 
+    fun computeDialogWidthPx(screenWidthPx: Int): Int {
+        val maxW = (screenWidthPx * 0.90f).toInt().coerceAtLeast(320)
+        val minW = minOf(720, maxW)
+        return (screenWidthPx * 0.62f).toInt().coerceIn(minW, maxW)
+    }
+
     /**
      * Sleek dark-navy chamfered tactical update modal with live in-app progress bar
      * and smooth entrance animation — matches Light Wars AR V8.0.4 modal styling.
      */
     private fun showTacticalUpdateDialog(activity: AppCompatActivity, release: ReleaseInfo) {
-        val dialog = Dialog(activity)
-        val view = activity.layoutInflater.inflate(R.layout.dialog_update_tactical, null)
-        dialog.setContentView(view)
-        dialog.window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(
-                (activity.resources.displayMetrics.widthPixels * 0.62f).toInt()
-                    .coerceIn(720, ViewGroup.LayoutParams.MATCH_PARENT),
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
+        if (activity.isFinishing || activity.isDestroyed) return
+        runCatching {
+            val dialog = Dialog(activity)
+            val view = activity.layoutInflater.inflate(R.layout.dialog_update_tactical, null)
+            dialog.setContentView(view)
+            dialog.window?.apply {
+                setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+                setLayout(
+                    computeDialogWidthPx(activity.resources.displayMetrics.widthPixels),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            }
 
         val cardRoot = view.findViewById<View>(R.id.updateCardRoot)
         val tvTitle = view.findViewById<TextView>(R.id.tvUpdateTitle)
@@ -166,5 +173,8 @@ object UpdateDialogHelper {
             .setDuration(260L)
             .setInterpolator(DecelerateInterpolator(1.8f))
             .start()
+        }.onFailure { err ->
+            Toast.makeText(activity, "Update ready (${release.tagName}): ${err.message}", Toast.LENGTH_LONG).show()
+        }
     }
 }
