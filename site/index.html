@@ -264,10 +264,11 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-size: clamp(72px, 11vw, 150px);
       font-weight: 800; font-style: italic;
-      color: rgba(255,255,255,0.045);
+      color: rgba(63, 224, 208, 0.28);
+      text-shadow: 0 0 44px rgba(63, 224, 208, 0.28);
       user-select: none;
       letter-spacing: 0.04em;
-      transition: transform .4s ease;
+      transition: transform .4s ease, color .4s ease, text-shadow .4s ease;
     }
     .studio-aura {
       position: absolute; inset: 0;
@@ -704,6 +705,8 @@
       btn.classList.add('active');
       const hex = btn.dataset.hex;
       studioWord.textContent = btn.dataset.name;
+      studioWord.style.color = `${hex}55`;
+      studioWord.style.textShadow = `0 0 46px ${hex}55`;
       studioPerk.textContent = btn.dataset.perk;
       studioAura.style.background = `radial-gradient(circle at 50% 52%, ${hex}55, transparent 66%)`;
       studioGun.style.filter = `drop-shadow(0 22px 32px rgba(0,0,0,0.8)) hue-rotate(${btn.dataset.hue})`;
