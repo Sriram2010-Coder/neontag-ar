@@ -620,7 +620,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:lineSpacingExtra="4dp"
-                            android:text="NeonTag AR v1.0.6 — Zero ARCore required.\nPowered by CameraX, 6DoF Gyroscope, and on-device ML Kit Pose Detection."
+                            android:text="NeonTag AR v1.0.7 — Zero ARCore required.\nPowered by CameraX, 6DoF Gyroscope, and on-device ML Kit Pose Detection."
                             android:textColor="@color/tac_text_muted"
                             android:textSize="13sp" />
 

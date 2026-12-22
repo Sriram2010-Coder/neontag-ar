@@ -1,8 +1,11 @@
 package com.neontag.ar.updater
 
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.FileProvider
@@ -10,6 +13,7 @@ import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -228,6 +232,11 @@ object AppUpdateManager {
      * or immediately launches Android's in-app package installer for [apkFile].
      * Returns true if the installer was launched, false if user must grant unknown-sources permission first.
      */
+    /**
+     * Checks Android 8+ "Install unknown apps" permission, then streams [apkFile] into
+     * Android's native PackageInstaller Session API (clean BitChord-style in-app update),
+     * falling back to FileProvider ACTION_VIEW if a session cannot be opened.
+     */
     fun installApk(context: Context, apkFile: File): Boolean {
         if (!context.packageManager.canRequestPackageInstalls()) {
             val opened = runCatching {
@@ -249,6 +258,31 @@ object AppUpdateManager {
             }
             return false
         }
+
+        val sessionOk = runCatching {
+            val installer = context.packageManager.packageInstaller
+            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            }
+            val sessionId = installer.createSession(params)
+            installer.openSession(sessionId).use { session ->
+                FileInputStream(apkFile).use { input ->
+                    session.openWrite("neontag_update", 0, apkFile.length()).use { out ->
+                        input.copyTo(out)
+                        session.fsync(out)
+                    }
+                }
+                val callbackIntent = Intent(context, UpdateInstallReceiver::class.java)
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                val sender = PendingIntent.getBroadcast(context, sessionId, callbackIntent, flags).intentSender
+                session.commit(sender)
+            }
+            true
+        }.getOrDefault(false)
+
+        if (sessionOk) return true
 
         val apkUri = FileProvider.getUriForFile(
             context,
