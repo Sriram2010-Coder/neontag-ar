@@ -31,6 +31,15 @@ private class FakeAuthGateway(
         )
         return current
     }
+    override suspend fun signInWithEmail(email: String, password: String): AuthIdentity? {
+        if (!configured || email.isBlank() || password.length < 6) return null
+        current = AuthIdentity(uid = "uid_email_1", displayName = email.substringBefore("@"), photoUrl = null)
+        return current
+    }
+    override suspend fun createAccountWithEmail(email: String, password: String): AuthIdentity? {
+        return signInWithEmail(email, password)
+    }
+    override suspend fun sendPasswordResetEmail(email: String): Boolean = configured && email.contains("@")
     override fun currentIdentity(): AuthIdentity? = current
     override fun signOut() {
         current = null

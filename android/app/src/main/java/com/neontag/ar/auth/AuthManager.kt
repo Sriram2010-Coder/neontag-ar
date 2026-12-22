@@ -25,6 +25,9 @@ sealed class AuthOutcome {
 interface AuthGateway {
     fun isFirebaseConfigured(): Boolean
     suspend fun signInWithGoogleIdToken(idToken: String): AuthIdentity?
+    suspend fun signInWithEmail(email: String, password: String): AuthIdentity?
+    suspend fun createAccountWithEmail(email: String, password: String): AuthIdentity?
+    suspend fun sendPasswordResetEmail(email: String): Boolean
     fun currentIdentity(): AuthIdentity?
     fun signOut()
 }
@@ -57,6 +60,35 @@ class FirebaseAuthGateway(private val context: Context) : AuthGateway {
             displayName = user.displayName ?: "NeonPlayer",
             photoUrl = user.photoUrl?.toString()
         )
+    }
+
+    override suspend fun signInWithEmail(email: String, password: String): AuthIdentity? {
+        if (!isFirebaseConfigured()) return null
+        val result = FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password).await()
+        val user = result.user ?: return null
+        return AuthIdentity(
+            uid = user.uid,
+            displayName = user.displayName ?: email.substringBefore("@"),
+            photoUrl = user.photoUrl?.toString()
+        )
+    }
+
+    override suspend fun createAccountWithEmail(email: String, password: String): AuthIdentity? {
+        if (!isFirebaseConfigured()) return null
+        val result = FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password).await()
+        val user = result.user ?: return null
+        runCatching { user.sendEmailVerification().await() }
+        return AuthIdentity(
+            uid = user.uid,
+            displayName = user.displayName ?: email.substringBefore("@"),
+            photoUrl = user.photoUrl?.toString()
+        )
+    }
+
+    override suspend fun sendPasswordResetEmail(email: String): Boolean {
+        if (!isFirebaseConfigured()) return false
+        FirebaseAuth.getInstance().sendPasswordResetEmail(email).await()
+        return true
     }
 
     override fun currentIdentity(): AuthIdentity? {
@@ -204,6 +236,43 @@ class AuthManager(
         }
         cloudSync?.pushProfile(merged)
         return AuthOutcome.SignedIn(merged)
+    }
+
+    suspend fun signInWithEmail(email: String, password: String): AuthOutcome {
+        if (!gateway.isFirebaseConfigured()) {
+            return AuthOutcome.GuestFallback(ensureGuestIdentity(), "Firebase not configured; continuing in Guest mode.")
+        }
+        return try {
+            val identity = gateway.signInWithEmail(email.trim(), password)
+                ?: return AuthOutcome.CancelledOrFailed("Email sign-in failed.")
+            val updated = profileRepository.setAuthIdentity(identity.uid, identity.displayName, identity.photoUrl, isGuest = false)
+            val merged = cloudSync?.pullAndMerge(identity.uid, updated) ?: updated
+            if (merged != updated) profileRepository.updateProfile { merged }
+            cloudSync?.pushProfile(merged)
+            AuthOutcome.SignedIn(merged)
+        } catch (e: Exception) {
+            AuthOutcome.CancelledOrFailed(e.message ?: "Email sign-in failed.")
+        }
+    }
+
+    suspend fun registerWithEmail(email: String, password: String): AuthOutcome {
+        if (!gateway.isFirebaseConfigured()) {
+            return AuthOutcome.GuestFallback(ensureGuestIdentity(), "Firebase not configured; continuing in Guest mode.")
+        }
+        return try {
+            val identity = gateway.createAccountWithEmail(email.trim(), password)
+                ?: return AuthOutcome.CancelledOrFailed("Account creation failed.")
+            val updated = profileRepository.setAuthIdentity(identity.uid, identity.displayName, identity.photoUrl, isGuest = false)
+            cloudSync?.pushProfile(updated)
+            AuthOutcome.SignedIn(updated)
+        } catch (e: Exception) {
+            AuthOutcome.CancelledOrFailed(e.message ?: "Account creation failed.")
+        }
+    }
+
+    suspend fun sendPasswordReset(email: String): Boolean {
+        if (!gateway.isFirebaseConfigured()) return false
+        return runCatching { gateway.sendPasswordResetEmail(email.trim()) }.getOrDefault(false)
     }
 
     fun signOutToGuest(): PlayerProfile {

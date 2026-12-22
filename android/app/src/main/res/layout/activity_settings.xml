@@ -193,17 +193,32 @@
                             android:textSize="12sp"
                             android:visibility="gone" />
 
-                        <androidx.appcompat.widget.AppCompatButton
-                            android:id="@+id/btnLinkGoogle"
-                            android:layout_width="210dp"
-                            android:layout_height="48dp"
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:fontFamily="sans-serif-condensed"
-                            android:stateListAnimator="@null"
-                            android:text="LINK GOOGLE"
-                            android:textColor="@color/tac_bg_deep"
-                            android:textSize="15sp"
-                            android:textStyle="bold|italic" />
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnLinkGoogle"
+                                android:layout_width="210dp"
+                                android:layout_height="48dp"
+                                android:fontFamily="sans-serif-condensed"
+                                android:stateListAnimator="@null"
+                                android:text="LINK GOOGLE"
+                                android:textColor="@color/tac_bg_deep"
+                                android:textSize="15sp"
+                                android:textStyle="bold|italic" />
+
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/btnEmailLogin"
+                                style="@style/TacButtonGhost"
+                                android:layout_width="180dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="10dp"
+                                android:text="EMAIL LOGIN"
+                                android:textSize="14sp" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <!-- ======== 2. SAFETY TAB ======== -->
@@ -605,7 +620,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:lineSpacingExtra="4dp"
-                            android:text="NeonTag AR v1.0.5 — Zero ARCore required.\nPowered by CameraX, 6DoF Gyroscope, and on-device ML Kit Pose Detection."
+                            android:text="NeonTag AR v1.0.6 — Zero ARCore required.\nPowered by CameraX, 6DoF Gyroscope, and on-device ML Kit Pose Detection."
                             android:textColor="@color/tac_text_muted"
                             android:textSize="13sp" />
 

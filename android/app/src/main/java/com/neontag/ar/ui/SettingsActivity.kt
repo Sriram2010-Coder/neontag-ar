@@ -202,6 +202,9 @@ class SettingsActivity : AppCompatActivity() {
                 refreshUi()
             }
         }
+        binding.btnEmailLogin.setOnClickListener {
+            showEmailLoginDialog()
+        }
 
         binding.btnSignOut.setOnClickListener {
             authManager.signOutToGuest()
@@ -275,6 +278,79 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnConfigUpdateRepo.setOnClickListener {
             com.neontag.ar.updater.UpdateDialogHelper.showConfigureRepoDialog(this)
         }
+    }
+
+    private fun showEmailLoginDialog() {
+        val d = resources.displayMetrics.density
+        val pad = (18 * d).toInt()
+        val emailInput = EditText(this).apply {
+            hint = "Email address"
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            setSingleLine(true)
+        }
+        val passInput = EditText(this).apply {
+            hint = "Password (min 6 chars)"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setSingleLine(true)
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+            addView(emailInput)
+            addView(passInput)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Email Sign-In")
+            .setMessage("Sign in, create a new account, or send a password reset email via Firebase.")
+            .setView(box)
+            .setPositiveButton("SIGN IN") { _, _ ->
+                val email = emailInput.text.toString().trim()
+                val pass = passInput.text.toString()
+                if (email.isEmpty() || pass.length < 6) {
+                    Toast.makeText(this, "Enter a valid email and 6+ character password.", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                lifecycleScope.launch {
+                    when (val res = authManager.signInWithEmail(email, pass)) {
+                        is AuthOutcome.SignedIn -> Toast.makeText(this@SettingsActivity, "Signed in as ${res.profile.displayName}", Toast.LENGTH_SHORT).show()
+                        is AuthOutcome.GuestFallback -> Toast.makeText(this@SettingsActivity, res.reason, Toast.LENGTH_LONG).show()
+                        is AuthOutcome.CancelledOrFailed -> Toast.makeText(this@SettingsActivity, res.message, Toast.LENGTH_LONG).show()
+                    }
+                    refreshUi()
+                }
+            }
+            .setNeutralButton("CREATE ACCOUNT") { _, _ ->
+                val email = emailInput.text.toString().trim()
+                val pass = passInput.text.toString()
+                if (email.isEmpty() || pass.length < 6) {
+                    Toast.makeText(this, "Enter a valid email and 6+ character password.", Toast.LENGTH_SHORT).show()
+                    return@setNeutralButton
+                }
+                lifecycleScope.launch {
+                    when (val res = authManager.registerWithEmail(email, pass)) {
+                        is AuthOutcome.SignedIn -> Toast.makeText(this@SettingsActivity, "Account created! Verification email sent.", Toast.LENGTH_LONG).show()
+                        is AuthOutcome.GuestFallback -> Toast.makeText(this@SettingsActivity, res.reason, Toast.LENGTH_LONG).show()
+                        is AuthOutcome.CancelledOrFailed -> Toast.makeText(this@SettingsActivity, res.message, Toast.LENGTH_LONG).show()
+                    }
+                    refreshUi()
+                }
+            }
+            .setNegativeButton("RESET PASS") { _, _ ->
+                val email = emailInput.text.toString().trim()
+                if (email.isEmpty()) {
+                    Toast.makeText(this, "Enter your email first to reset password.", Toast.LENGTH_SHORT).show()
+                    return@setNegativeButton
+                }
+                lifecycleScope.launch {
+                    val ok = authManager.sendPasswordReset(email)
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        if (ok) "Password reset email sent to $email" else "Could not send reset email.",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+            .show()
     }
 
     private fun renderTeamColorChips() {
