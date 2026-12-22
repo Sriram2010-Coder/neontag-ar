@@ -190,7 +190,8 @@
                             android:layout_marginTop="10dp"
                             android:text="Link Google to keep your rank, coins, and weapon upgrades across devices."
                             android:textColor="@color/tac_text_muted"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            android:visibility="gone" />
 
                         <androidx.appcompat.widget.AppCompatButton
                             android:id="@+id/btnLinkGoogle"
@@ -604,7 +605,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:lineSpacingExtra="4dp"
-                            android:text="NeonTag AR v1.0.3 — Zero ARCore required.\nPowered by CameraX, 6DoF Gyroscope, and on-device ML Kit Pose Detection."
+                            android:text="NeonTag AR v1.0.4 — Zero ARCore required.\nPowered by CameraX, 6DoF Gyroscope, and on-device ML Kit Pose Detection."
                             android:textColor="@color/tac_text_muted"
                             android:textSize="13sp" />
 
